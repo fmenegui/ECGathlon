@@ -1,10 +1,18 @@
 # ECGathlon
 
+[![Synthetic verification](https://github.com/fmenegui/ECGathlon/actions/workflows/ci.yml/badge.svg)](https://github.com/fmenegui/ECGathlon/actions/workflows/ci.yml)
+
 **Can a model read the measurements of this ECG, even when another tracing carries the same diagnostic labels?**
 
 ECGathlon evaluates ECG image readers with deterministic scoring. It separates patient-specific measurement, structured interpretation and prediction. A model can prefer the correct tracing while missing an absolute tolerance. It can also reproduce a common diagnosis while ignoring the waveform. The benchmark measures those behaviors separately.
 
 [Guia em português](docs/pt-BR.md) · [Measurement protocol](docs/c4.md) · [Ten events](docs/interpretation.md) · [Data contracts](docs/data.md) · [Study extensions](docs/extensions.md)
+
+## Evaluating a new multimodal model
+
+Use the [controlled study guide](docs/study.md) for independent direct-vision requests, a software and data commitment, a negative control, explicit handling of failures and separate organizer scoring. Start with a dry rehearsal. The [health reporting map](docs/health.md) identifies which evidence needs clinical input. The [governance and adjudication guide](docs/governance.md) covers reference readings, external testing and release.
+
+The current use case is offline research on ECG measurements. No clinical adoption, completed expert assessment, public held-out leaderboard or prospective registration is implied. C₄, absolute four-field accuracy and the ten-event index answer different questions.
 
 ## Start without ECG data
 
@@ -59,5 +67,7 @@ These are mathematical controls. **M₄** counts cases where all four measuremen
 | Test layout shortcuts, time calibration or statistical power | [Controls and extensions](docs/extensions.md) |
 | Prepare a comparable result | [Reporting checklist](docs/reporting.md) |
 | Propose a change | [Contributing](CONTRIBUTING.md) |
+
+For reproducibility, cite the [software](CITATION.cff), exact commit and source datasets. See [contribution and support](CONTRIBUTING.md).
 
 Research use only. The references include algorithmic measurements and recorded labels. ECGathlon has no clinical decision-making role. No hosted inference, cloud account or GPU rental is required to test the toolkit.

@@ -23,3 +23,7 @@ Use local inference for restricted material. Never evaluate untrusted adapters o
 ## Review
 
 Explain the research question and compare current and proposed behavior on a synthetic example. Include instructions to rerun the test and specify any new dependency. Keep exploratory variants separate from the named scoring protocols.
+
+## Support and review
+
+The repository maintainer coordinates code changes through [issues](https://github.com/fmenegui/ECGathlon/issues) and pull requests. Use artificial fixtures only. For private material follow the [incident and review procedure](docs/governance.md). The read-only CI job uses synthetic data on pushes to main and on pull requests. It does not require any clinical archives or access tokens. A new workflow needs explicit review of its permissions, trigger and dependencies.

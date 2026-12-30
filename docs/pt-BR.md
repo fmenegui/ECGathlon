@@ -1,5 +1,12 @@
 # ECGathlon em português
 
+## Para avaliar uma nova LLM
+
+Comece pelo [procedimento de avaliação](study.md). Instale o ambiente de pesquisa com Python 3.12 e `python -m pip install -r requirements-study.txt ".[research]"`. Rode os testes sintéticos com `python -m unittest discover -s tests`. O comando `ecgathlon-study template` mostra os campos de configuração. A rotina `build` gera as imagens com novos identificadores. A etapa `freeze` registra os arquivos e as regras. A etapa `run` usa apenas visão direta. O organizador executa `score` após receber a confirmação dos arquivos. O modo `--dry` em `freeze` simula abstenções e dispensa um servidor.
+
+Este protocolo avalia concordância com medidas de referência. Para as dez provas, siga o protocolo de interpretação. Não some métricas de painéis diferentes. Consulte o [mapa de relato em saúde](health.md) e o [guia de governança, leitores independentes e teste externo](governance.md). Registre as decisões e o conhecimento prévio antes da coleta. Guarde mapas, gabaritos, imagens e respostas em ambiente restrito.
+
+
 A pergunta central é se o modelo mede o traçado que recebeu. Se dois exames têm os mesmos códigos diagnósticos, ele consegue distinguir qual conjunto de medidas pertence a cada pessoa?
 
 ## Primeira execução

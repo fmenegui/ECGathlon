@@ -297,3 +297,21 @@ class Handoff(TestCase):
         report = review(manifest, *files[:2], self.root / "assessment", third=files[2])
         self.assertEqual((report["review_count"], report["remaining"]), (1, 0))
         self.assertEqual(report["fields"]["axis_deg"]["mean_absolute_difference"], 2)
+
+
+class NearDuplicates(TestCase):
+    def test_shift_and_gain(self):
+        from ecgathlon.c4.duplicates import candidates, fingerprint
+
+        rng = np.random.default_rng(5)
+        x = rng.normal(size=(12, 5000))
+        bank = np.stack(
+            [
+                fingerprint(x),
+                fingerprint(x * 1.7 + 0.3),
+                fingerprint(rng.normal(size=x.shape)),
+            ]
+        )
+        self.assertEqual([(i, j) for i, j, _ in candidates(bank, block=1)], [(0, 1)])
+        with self.assertRaises(ValueError):
+            fingerprint(np.zeros_like(x))

@@ -26,3 +26,7 @@ Record the full model identifier and revision, engine and revision, quantization
 ## Interpretation
 
 Paired comparisons must share the same eligible cases and resampling weights. Adjust for multiple comparisons in the prespecified family, or identify the contrasts as exploratory. Distinguish variation over patients, repeated generations and retraining. Report the resampling unit and uncertainty method. A point estimate on an exposed development panel does not establish generalization. A perfect C₄ alone cannot establish accurate clinical interpretation.
+
+## Evidence package
+
+Use the [health reporting map](health.md), [controlled reading workflow](study.md) and [clinical review procedure](governance.md). Include an explicit selection diagram and denominator for each estimate. Document the date of each source snapshot, each model update and every failed or superseded run. Keep a separate amendment log. Report null findings and unknowns. State what was inspected before choosing an outcome. Document any patient input, conflicts, funding and protocol access in the manuscript. Cite original sources and the precise version of this software.

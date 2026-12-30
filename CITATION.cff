@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the ECGathlon software and state the exact commit and protocol used. Cite each source dataset separately."
+title: "ECGathlon: ECG measurement and interpretation from images"
+authors:
+  - name: "ECGathlon contributors"
+type: software
+version: "1.2.0.dev1"
+repository-code: "https://github.com/fmenegui/ECGathlon"
+keywords:
+  - electrocardiography
+  - benchmark
+  - multimodal models
+  - measurement
