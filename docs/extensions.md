@@ -73,3 +73,25 @@ python -m ecgathlon.prediction.score "$D/study/key.jsonl" "$D/submission.jsonl"
 ```
 
 For paired AF use `ecgathlon.prediction.score_pair` instead. Use `--mode blank` as a no-signal control and `--mode reverse` on matched pairs to audit position preference. Keep original and sensitivity runs separate.
+
+## Two development controls
+
+The [offline control script](../scripts/negative_controls.py) runs from a checkout with the package installed. Use only separate, authorized development responses as donors. Remove any patient overlap through the custodian before drawing. Distinct aliases alone cannot ensure this.
+
+```bash
+python scripts/negative_controls.py random c4 donors.jsonl values.jsonl target-aliases.jsonl random-c4.jsonl --seed 20261229
+python scripts/negative_controls.py random events dev-items.jsonl dev-answers.jsonl study-items.jsonl random-events.jsonl --seed 20261229
+```
+
+For C₄, the donor and target lists each contain one `case` key per person, and the donor predictions carry the four numeric `values`. Convert model returns with the frozen parser first. Use a declared complete donor set. For events, list `id` and `task` per person. Provide standard four-view submissions. Draw a donor of the same task uniformly with replacement, transferring all views together. This preserves within-person response structure and the empirical development distribution. It may yield a different case mix from evaluation. Report seeds and variation across prespecified draws. These are exploratory comparators, separate from the conditional swap test and official reader scores.
+
+### Future recall experiment with random tags
+
+```bash
+python scripts/negative_controls.py tags 256 "$D/probe"
+python scripts/negative_controls.py recall "$D/probe/private-key.jsonl" "$D/answers.jsonl"
+```
+
+Run this separate experiment only on artificial inputs, outside study sessions. Newly generated identifiers have independent uniform A, B, C or D codes. Preserve the original key privately. For an intentionally exposed positive control provide the alias-to-code examples from controlled-exposure.jsonl through a declared development procedure. Never present unseen labels or the key to the reader. For an unexposed control, withhold those examples. Use the same neutral template per alias from queries.jsonl in random order and independent contexts. Request a single character. Record one answer per alias as `alias` and `answer`. Preserve nonanswers as null. Count invalid responses as failures. The reference chance of a valid guess is ¼ under independent hidden labels.
+
+The scorer reports recall, valid count and descriptive binomial limits by arm. Correlated guesses violate the simple binomial model. A positive result warrants an audit of context, access and training. A synthetic lookup control checks software behavior only. This experiment cannot identify which historical clinical examples were used in pretraining, and it does not test clinical skill. Do not add artificial labels to existing ECGs.
