@@ -56,8 +56,22 @@ Interpretation submissions use one row per exam and view with `id`, `vista` and 
 - [LUDB](https://physionet.org/content/ludb/1.0.1/) by Kalyakulina and colleagues, [dataset DOI](https://doi.org/10.13026/eegm-h675). The supplementary external analysis uses expert wave boundaries. [ludb_targets](../ecgathlon/cohorts.py) aligns QRS annotations to lead II within 50 samples at 500 Hz and requires eight leads. It computes a median global duration and a rate from consecutive aligned beats.
 - [MIMIC-IV-ECG](https://physionet.org/content/mimic-iv-ecg/1.0/) and [MIMIC-IV-ECG-Ext-ICD](https://physionet.org/content/mimic-iv-ecg-ext-icd-labels/1.0.1/) support a separate documented-AF extension. Only use these modules within an authorized environment. Keep all derived records, images and keys there.
 
+## Record-level provenance
+
+The main archive contains 2,175 ECGs. The custodian verified one source recording per input. The supplementary study of 29 AF pairs has separate inputs and sits outside this count. PTB-XL+ supplies measurements for PTB-XL.
+
+| Waveform source | Inputs | Verification against the original release |
+| --- | ---: | --- |
+| PTB-XL 1.0.3 | 1,619 | Resolve `ecg_id` through `filename_hr`. Decode the 500 Hz record, check its fold and compare all 12 × 5,000 float32 values. |
+| LUDB 1.0.1 | 196 | Read the numbered WFDB record using each lead’s gain and baseline. Compare all 12 × 5,000 float32 values. The QRS and rate evaluation uses the 195 records with eligible references. |
+| Chongqing v1 | 360 | Resolve `ecg_row_record` in `CSV/train.csv`. Render the 3 × 4 sheet with continuous lead II and compare the PNG bytes. Check the AMI and OMI fields separately. |
+
+For Chongqing the first export discarded the source row number. The custodian recovered the links by regenerating the 2,945 eligible sheets with the historical renderer. Each stored page had exactly one matching raster in that pool. Regenerating the 360 selected PNGs also reproduced every file byte for byte. Matching used the tracing. Demographics and labels were checked separately.
+
+For each future intake, preserve the source release, record key, raw signal and header digests, transformation version, panel, opaque input ID and final input digest before removing the source fields from the reader export. Check for missing and ambiguous links and verify a complete round trip. Keep the mapping and all per-record digests private. The private index can be linked back to public source files. Readers receive only the designated blind inputs. Source linkage verifies file provenance. Clinical validity, patient independence and prior model exposure require separate checks.
+
 ## Separation and exposure
 
-The historical structured design assigned PTB-XL folds 1–8 to fitting and development and sampled the interpretation evaluation panel from folds 9–10. [eligible_ptb](../ecgathlon/cohorts.py) retains one eligible exam by source index per person aged 18–89 with recorded sex after removing prior patients and known exposures. Supply the exclusion sets externally. Check linked material from ECG-QA, ECG-Reasoning-Benchmark, ECGInstruct and previous study panels. These checks cannot establish that a public ECG was absent from a model's pretraining.
+The archived PTB-XL fitting panel contains 387 records from folds 1–8. All 44 records in the structured `dev` panel are from fold 9. The interpretation panels `novo` and `teste` draw from folds 9–10. Use the frozen membership lists to separate panels. The distinct measurement panel Dev100 shares 49 ECGs with the historical 537-case panel. Keep this overlap visible in comparisons. [eligible_ptb](../ecgathlon/cohorts.py) retains one eligible exam by source index per person aged 18–89 with recorded sex after removing prior patients and known exposures. Supply the exclusion sets externally. Check linked material from ECG-QA, ECG-Reasoning-Benchmark, ECGInstruct and previous study panels. These checks cannot establish that a public ECG was absent from a model's pretraining.
 
 Keep a local versioned ledger of inclusions, exclusions, software versions and provenance. The public code defines the procedures. Exactly reconstructing historical membership requires the original organizer files.
