@@ -53,6 +53,14 @@ def content_from_tool(blobs, a):
     return items
 
 
+def direct(req, imgs, variant=""):
+    """One user message, no assistant context, no optical call and no choice prompt."""
+    if len(imgs) != 4:
+        raise ValueError("Exactly four panels required")
+    parts = [as_img(b) for b in imgs] + [txt(READ + variant), txt(FINAL)]
+    return req([dict(role="user", content=parts)], GRAM, 58)
+
+
 def do_case(req, imgs, variant=""):
     common = [as_img(b) for b in imgs] + [txt(READ + variant)]
     u = lambda parts: dict(role="user", content=parts)
@@ -68,7 +76,7 @@ def do_case(req, imgs, variant=""):
     return dict(vision=v, action=action, agent=agent)
 
 
-def local_reader(port, model, seed=20261229):
+def local_reader(port, model, seed=20261229, *, cache=True, audited=False):
     """Call an already running llama.cpp vision server on loopback only."""
     import time
 
@@ -83,7 +91,7 @@ def local_reader(port, model, seed=20261229):
             messages=messages,
             temperature=0,
             seed=seed,
-            cache_prompt=True,
+            cache_prompt=cache,
             grammar=grammar,
             max_tokens=limit,
             stream=False,
@@ -98,7 +106,31 @@ def local_reader(port, model, seed=20261229):
                 allow_redirects=False,
             )
             if r.status_code != 200:
+                if audited and r.status_code in (502, 503, 504):
+                    raise requests.ConnectionError(
+                        f"No completion, HTTP {r.status_code}"
+                    )
                 raise RuntimeError(f"Local model server returned HTTP {r.status_code}")
+            if audited:
+                raw = r.content.decode("utf-8", errors="replace")
+                try:
+                    data = r.json()
+                    (choice,) = data["choices"]
+                    text = choice["message"]["content"]
+                    stop = choice["finish_reason"]
+                    if not isinstance(text, str) or not isinstance(stop, str):
+                        raise ValueError("Bad completion")
+                    return dict(
+                        text=text,
+                        stop=stop,
+                        raw=raw,
+                        usage=data.get("usage"),
+                        timings=data.get("timings"),
+                        served=data.get("model"),
+                        elapsed=round(time.monotonic() - start, 3),
+                    )
+                except (ValueError, KeyError, TypeError, IndexError):
+                    return dict(text="", stop="malformed_envelope", raw=raw)
             data = r.json()
         choice = data["choices"][0]
         return dict(

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecgathlon"
-version = "1.2.0.dev0"
+version = "1.2.0.dev1"
 description = "Research toolkit for ECG measurement and interpretation from images"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26,<3","opencv-python-headless>=4.9,<6","requests>=2.31,<3","scipy>=1.11,<2"]
@@ -17,6 +17,7 @@ wfdb = ["wfdb>=4.1,<5"]
 [project.scripts]
 ecgathlon = "ecgathlon.cli:main"
 ecgathlon-c4 = "ecgathlon.c4.cli:main"
+ecgathlon-study = "ecgathlon.c4.study:main"
 
 [tool.setuptools.packages.find]
 include = ["ecgathlon*"]

@@ -17,7 +17,16 @@ from .evaluation import NBOOT, NPERM, SEED, decode, evaluate
 from .panels import check_splits, optical, panels, prepare
 
 
-def run(directory, out, *, port=None, model=None, revision=None, seed=SEED):
+def run(
+    directory,
+    out,
+    *,
+    port=None,
+    model=None,
+    revision=None,
+    seed=SEED,
+    vision_only=False,
+):
     if port is not None and not (model and revision):
         raise ValueError("Declare a served model and immutable revision")
     dst = Path(out)
@@ -26,6 +35,7 @@ def run(directory, out, *, port=None, model=None, revision=None, seed=SEED):
     metadata = dict(
         sdk=__version__,
         protocol="C4-dev",
+        direct_only=vision_only,
         mode="optical" if port is None else "llama.cpp",
         model=model,
         revision=revision,
@@ -33,13 +43,19 @@ def run(directory, out, *, port=None, model=None, revision=None, seed=SEED):
         manifest_sha256=digest(resolve(root, "manifest.json").read_bytes()),
     )
     write(dst / "run.json", metadata)
-    request = reader.local_reader(port, model, seed) if port is not None else None
+    request = (
+        reader.local_reader(port, model, seed, cache=not vision_only)
+        if port is not None
+        else None
+    )
     path = dst / "predictions.partial"
     n = 0
     with path.open("x") as f:
         for case, blobs in panels(directory):
             result = (
-                reader.do_case(request, blobs)
+                dict(vision=reader.direct(request, blobs))
+                if request and vision_only
+                else reader.do_case(request, blobs)
                 if request
                 else dict(values=optical(blobs))
             )
@@ -105,6 +121,11 @@ def main(argv=None):
         p.add_argument("blind", type=Path)
         p.add_argument("--out", type=Path, required=True)
         if cmd == "run":
+            p.add_argument(
+                "--vision-only",
+                action="store_true",
+                help="One vision call. No tool or prompt caching",
+            )
             p.add_argument("--port", type=int, default=8800)
             p.add_argument("--model", required=True)
             p.add_argument("--revision", required=True)
@@ -128,7 +149,10 @@ def main(argv=None):
         print(prepare(a.roster, a.out, a.exclude), "cases prepared")
     elif a.command in ("optical", "run"):
         kwargs = (
-            {k: getattr(a, k) for k in ("model", "revision", "port", "seed")}
+            {
+                k: getattr(a, k)
+                for k in ("model", "revision", "port", "seed", "vision_only")
+            }
             if a.command == "run"
             else {}
         )

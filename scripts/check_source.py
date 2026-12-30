@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 ALLOWED = re.compile(
-    r"(?:\.gitignore|README\.md|CONTRIBUTING\.md|pyproject\.toml|docs/[\w./-]+\.md|(?:tests|examples|scripts|ecgathlon)/[\w./-]+\.py)"
+    r"(?:\.gitignore|\.github/workflows/ci\.yml|requirements-study\.txt|CITATION\.cff|README\.md|CONTRIBUTING\.md|pyproject\.toml|docs/[\w./-]+\.md|(?:tests|examples|scripts|ecgathlon)/[\w./-]+\.py)"
 )
 BLOCKED = {
     "data",
@@ -13,6 +13,11 @@ BLOCKED = {
     "datasets",
     "keys",
     "images",
+    "inputs",
+    "labels",
+    "outputs",
+    "scratch",
+    "checkpoints",
     "private",
     "organizer",
     "manifests",

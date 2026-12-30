@@ -118,6 +118,8 @@ def decode(rows, answers, track):
 def _absolute(z, y):
     err = delta(z, y)
     ok = np.isfinite(z)
+    signed = z - y
+    signed[:, 3] = (signed[:, 3] + 180) % 360 - 180
     within = err <= SCALE + EPS
     return dict(
         n=len(y),
@@ -129,6 +131,13 @@ def _absolute(z, y):
         fields={
             k: dict(
                 returned=int(ok[:, j].sum()),
+                missing=int((~ok[:, j]).sum()),
+                median_absolute_error=float(np.median(err[ok[:, j], j]))
+                if ok[:, j].any()
+                else None,
+                mean_signed_error=float(signed[ok[:, j], j].mean())
+                if ok[:, j].any()
+                else None,
                 coverage=float(ok[:, j].mean()),
                 within=float(within[:, j].mean()),
                 mae=float(err[ok[:, j], j].mean()) if ok[:, j].any() else None,

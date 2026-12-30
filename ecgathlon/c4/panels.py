@@ -16,8 +16,8 @@ from .optical import measure, recover
 TILES = ((0, 0), (0, 1632), (1120, 0), (1120, 1632))
 
 
-def tiles(signal):
-    sheet = make(signal, "B")
+def tiles(signal, *, hide_wave=False):
+    sheet = make(signal, "D" if hide_wave else "B")
     return [
         cv2.imencode(".png", sheet[y : y + 1632, x : x + 1120].copy())[1].tobytes()
         for x, y in TILES

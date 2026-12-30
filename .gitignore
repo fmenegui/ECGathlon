@@ -39,3 +39,7 @@ outputs/
 results/
 artifacts/
 scratch/
+
+!/requirements-study.txt
+!/CITATION.cff
+!/.github/workflows/ci.yml
