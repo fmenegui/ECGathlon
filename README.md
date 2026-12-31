@@ -10,6 +10,8 @@ ECGathlon evaluates ECG image readers with deterministic scoring. It separates p
 
 ## Evaluating a new multimodal model
 
+For a strict rehearsal of the ten interpretation events, see [Named v2](docs/named-v2.md). It adds versioned prompts, whole-response validation and a per-task format audit.
+
 Use the [controlled study guide](docs/study.md) for independent direct-vision requests, a software and data commitment, a negative control, explicit handling of failures and separate organizer scoring. Start with a dry rehearsal. The [health reporting map](docs/health.md) identifies which evidence needs clinical input. The [governance and adjudication guide](docs/governance.md) covers reference readings, external testing and release.
 
 The current use case is offline research on ECG measurements. No clinical adoption, completed expert assessment, public held-out leaderboard or prospective registration is implied. C₄, absolute four-field accuracy and the ten-event index answer different questions.

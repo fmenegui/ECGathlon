@@ -51,10 +51,10 @@ def compute(records):
         other.append(theirs)
     weights = np.random.default_rng(1162).exponential(size=(2000, len(active)))
     denom = weights @ np.asarray(list(map(len, active)))
-    own, other = [np.column_stack((a, np.mean(a, axis=1))) for a in (own, other)]
+    own, other = [np.column_stack((a, np.mean(a, axis=1), np.mean(np.asarray(a)[:, 1:], axis=1))) for a in (own, other)]
     ds = 100 * (weights @ (own - other)) / denom[:, None]
     result = {}
-    for i, k in enumerate([*CORE, "mean"]):
+    for i, k in enumerate([*CORE, "mean", "mean_no_rate"]):
         a, b = 100 * own[:, i].sum() / n, 100 * other[:, i].sum() / n
         lo, hi = np.quantile(ds[:, i], [0.025, 0.975])
         result[k] = dict(
