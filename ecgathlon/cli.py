@@ -112,8 +112,8 @@ def main(argv=None):
                 "--edge",
                 type=int,
                 choices=[0, 512, 1024, 2048],
-                default=512,
-                help="Maximum image edge. 0 means native. Never pool different settings.",
+                default=None,
+                help="Maximum image edge. Default native (0) for named-v2, 512 otherwise. Never pool different settings.",
             )
             p.add_argument(
                 "--blind", action="store_true", help="Never open a reference file"
@@ -221,7 +221,9 @@ def run_suite(args):
         if args.blind or not data.has_key():
             path = out / "submission.zip"
             with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-                for name in ["predictions.jsonl", "run.json"]:
+                for name in ["predictions.jsonl", "run.json"] + (
+                    ["format_audit.json"] if form == "named-v2" else []
+                ):
                     z.write(out / name, name)
             print(f"Blind run. Send only {path} for organizer scoring.")
         else:

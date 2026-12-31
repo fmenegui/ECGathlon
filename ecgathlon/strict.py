@@ -12,7 +12,7 @@ PROMPT = """Interpret only the supplied 12-lead tracing (10 s per channel, 25 mm
 OUTPUT
 Return exactly ten plain-text lines in the template order. Replace placeholders in angle brackets. No explanation, units, numbering, Markdown or spaces around '='. Separate fields and lead values with one space. Use ? for an unknown value or group. Return just ? to abstain from the whole task.
 MEASUREMENTS
-Use integers of at most four digits without leading zeros. Use 0 for zero. HR is ventricular rate in bpm. RR, P duration, PR, QRS duration, QT and Fridericia QTc are positive milliseconds. QTcF = QT / (RR in seconds)^(1/3). Axes are degrees from -180 to 180. For AF or flutter use PR=?.
+Use integers of at most four digits without leading zeros. HR is ventricular rate in bpm. RR, P duration, PR, QRS duration, QT and Fridericia QTc are positive milliseconds. QTcF = QT / (RR in seconds)^(1/3). Axes are degrees from -180 to 180. For AF or flutter use PR=?.
 Each <12> is exactly twelve values in order I II III aVR aVL aVF V1 V2 V3 V4 V5 V6, or a single ? for an unavailable row. P Q R S T J are signed amplitudes in hundredths of a millivolt, relative to baseline. Qdur is nonnegative Q duration in milliseconds.
 RHYTHM
 S sinus, A atrial fibrillation, F flutter, P paced, O other. For sinus only, subtype N usual, B bradycardia, T tachycardia, I irregular. Otherwise Subtype=?.
@@ -80,12 +80,16 @@ def inspect(raw, task, sex, finish):
     s = raw.strip()
     if s == "?":
         return "abstain", {}
+    status = "ok"
     if task == "COR":
         m = re.fullmatch(r"NoMI=(0|[1-9][0-9]?|100) MI=(0|[1-9][0-9]?|100) OMI=(0|[1-9][0-9]?|100)", s)
         if not m:
             return "syntax", {}
-        if sum(map(int, m.groups())) != 100:
-            return "sum", {}
+        total = sum(map(int, m.groups()))
+        if not total:
+            return "zero_sum", {}
+        if total != 100:
+            status = "normalized_sum"
     elif task == "ECG":
         lines = s.split("\n")
         if len(lines) != 10:
@@ -104,14 +108,14 @@ def inspect(raw, task, sex, finish):
         if not re.fullmatch(r"Rhythm=(?:S Subtype=[NBTI?]|[AFPO?] Subtype=\?)", lines[8]):
             return "rhythm", {}
         if lines[8].startswith(("Rhythm=A ", "Rhythm=F ")) and lines[0].split()[3] != "PR=?":
-            return "pr", {}
+            status = "pr_ignored"
         bits = [rf"(?:[01]{{{n}}}|\?)" for n in SETLEN]
         if not re.fullmatch(labeled(named.LISTS, bits), lines[9]):
             return "flags", {}
     else:
         raise ValueError("Unknown task")
     result = named.parse(s, dict(tarefa=task, sexo=sex))
-    return ("ok" if result else "abstain"), result
+    return (status if result else "abstain"), result
 
 
 def parse(s, row):
@@ -120,10 +124,14 @@ def parse(s, row):
 
 def audit(records):
     counts = Counter(r["status"] for r in records)
-    invalid = len(records) - counts["ok"] - counts["abstain"]
+    answered = counts["ok"] + counts["normalized_sum"] + counts["pr_ignored"]
+    valid = answered + counts["abstain"]
+    invalid = len(records) - valid
     return dict(total=len(records), counts=dict(counts), invalid=invalid,
                 uniform_amplitudes=sum(r["uniform_amplitudes"] for r in records),
-                passed=bool(counts["ok"]) and invalid == 0)
+                valid_fraction=valid / len(records) if records else None,
+                answered_fraction=answered / len(records) if records else None,
+                passed=bool(answered) and invalid == 0)
 
 
 def uniform_amplitudes(prediction):

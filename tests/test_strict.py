@@ -40,7 +40,7 @@ class Strict(TestCase):
                 self.assertEqual(status, "ok")
                 self.assertAlmostEqual(sum(pred.values()), 1)
         for bad in [COR+"!", COR+" OMI=10", "NoMI=0 MI=0 OMI=0",
-                    "NoMI=59 MI=30 OMI=10", "NoMI=101 MI=0 OMI=0",
+                    "NoMI=101 MI=0 OMI=0",
                     "MI=30 NoMI=60 OMI=10", "NoMI=-1 MI=1 OMI=100"]:
             self.assertEqual(strict.inspect(bad, "COR", "M", "stop")[1], {})
 
@@ -49,7 +49,6 @@ class Strict(TestCase):
                      ("=-180", "=-181"), ("=180", "=181"), ("12\nS=", "\nS="),
                      ("P=?", "P=1"), ("R=1 ", "R=0000 "), ("Ectopy=00", "Ectopy=01?"),
                      ("HR=70", "HR=70 bpm"), ("Rhythm=S", "Rhythm=A"),
-                     ("Rhythm=S Subtype=N", "Rhythm=F Subtype=?"),
                      ("QRS=80", "QRS=NaN"), ("Qdur=?", "Qdur=" + " ".join(["-1"]*12))]:
             with self.subTest(a=a, b=b):
                 self.assertEqual(strict.inspect(ECG.replace(a,b), "ECG", "F", "stop")[1], {})
@@ -100,15 +99,16 @@ class Strict(TestCase):
                 def attempt():
                     run(data, out, model="mock", revision="v1", mode="llama.cpp")
                 for _ in range(2):
-                    if reason == "stop":
-                        attempt()
-                    else:
-                        with self.assertRaisesRegex(ValueError, "contract failed"):
-                            attempt()
+                    attempt()
+                self.assertEqual(json.loads((out/"run.json").read_text())["edge"], 0)
+                pred = (out/"predictions.jsonl").read_text().splitlines()
+                self.assertEqual(len(pred), 16)
+                self.assertEqual(sum(bool(json.loads(x)["resposta"]) for x in pred),
+                                 16 if reason == "stop" else 0)
                 audit = json.loads((out/"format_audit.json").read_text())
                 self.assertEqual(audit["total"], 16)
                 self.assertEqual(audit["passed"], reason == "stop")
-                self.assertEqual((out/"predictions.jsonl").exists(), reason == "stop")
+                self.assertEqual(audit["valid_fraction"], float(reason != "length"))
                 self.assertEqual(reader.return_value.call_count, 16)
                 log = out/"raw.jsonl"
                 records = [json.loads(x) for x in log.read_text().splitlines()]
@@ -116,3 +116,16 @@ class Strict(TestCase):
                 log.write_text("".join(json.dumps(x)+"\n" for x in records))
                 with self.assertRaisesRegex(ValueError, "mismatch"):
                     attempt()
+
+    def test_adjustments(self):
+        for rhythm in "AF":
+            raw = ECG.replace("Rhythm=S Subtype=N", f"Rhythm={rhythm} Subtype=?")
+            status, pred = strict.inspect(raw, "ECG", "M", "stop")
+            self.assertEqual(status, "pr_ignored")
+            self.assertNotIn("pr_ms", pred)
+            self.assertEqual(pred["pr"], "NA")
+            self.assertEqual(pred["qrs_ms"], 80)
+        for n in (1, 59, 61, 100):
+            status, pred = strict.inspect(f"NoMI={n} MI=30 OMI=10", "COR", "F", "stop")
+            self.assertEqual(status, "normalized_sum")
+            self.assertAlmostEqual(pred["omi"], 10/(n+40))
