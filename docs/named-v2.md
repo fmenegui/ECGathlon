@@ -58,3 +58,5 @@ Each control gain in gains_pp has an intervals95 entry in percentage points. Sub
 The image_tokens field in raw.jsonl is only populated from explicit provider image token counts. Null means unreported. Total prompt usage can include text, templates and image framing. Neither count establishes effective pixel resolution.
 
 Run `python scripts/resolution_check_adaptive.py` to repeat the same dose experiment using a matched blank page at the same resolution. This diagnostic subtracts the rendered page from the blank, clips negative values, and takes a weighted centroid per column. Access to the aligned paper template is privileged. Do not treat this as a blinded reader or extrapolate these results to arbitrary ECG layouts.
+
+See the [three-reader development decision plan](ablation.md) for the matched panel and rate-only diagnostic.
