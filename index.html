@@ -1,45 +1,200 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECGathlon · Benchmark de leitura de ECG por IA</title>
-<meta name="description" content="Explore três eletrocardiogramas de treino e veja como o ECGathlon avalia a leitura de traçados por modelos multimodais.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECGathlon | ECG reading leaderboard</title>
+<meta name="description" content="Compare image-only and tool-assisted ECG measurements on Dev100. Explore 12-lead ECG examples and the ECGathlon evaluation protocol.">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#09131c;color:#f4f7f9;font:16px/1.55 Arial,Helvetica,sans-serif;--mint:#56e4bc;--line:#273642;--dim:#adbecb}a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--mint)}a,button,select{touch-action:manipulation}button,select{cursor:pointer;color:inherit;font:inherit;background:transparent;border:none}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #efa038;outline-offset:3px}
-header,footer{border-bottom:1px solid var(--line)}.wrap{width:min(1184px,90%);margin:auto}.row,nav,.brand,.box,.tool,.tabs,.pager,.links{display:flex;align-items:center}.row{justify-content:space-between;gap:16px}header .row{height:79px}.brand{font-size:23px;letter-spacing:-1px;font-weight:bold;gap:10px}.brand svg{width:39px;color:var(--mint)}nav{gap:32px;font-size:14px;color:#c0ccd6}.box,.tool{gap:9px;border:1px solid #394a58;border-radius:8px;padding:8px 14px;justify-content:center;color:white;font-size:14px}.box svg,.tool svg{width:18px;height:18px}.hero{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;padding:62px 0 53px;gap:28px}.kicker,.small,.pager,.number{font:12px/1.5 'Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--mint);font-weight:600}.kicker:before{content:'';display:inline-block;width:28px;height:2px;background:var(--mint);vertical-align:middle;margin-right:12px}h1,h2,h3,p{margin:0}h1{font-size:clamp(46px,5.4vw,76px);letter-spacing:-.057em;line-height:1.04;margin:20px 0}em{color:var(--mint);font-style:normal}.hero p{color:var(--dim);font-size:18px;max-width:500px;line-height:1.55}.graph{width:100%;overflow:visible}.graph text{fill:#96b6bd;font:12px monospace;letter-spacing:1px}.graph .peak{fill:var(--mint);font-size:14px}
-h2{font-size:30px;letter-spacing:-1.1px;line-height:1.2}.viewer{background:#101f2b;border:1px solid #304251;border-radius:16px;overflow:hidden;margin-top:21px;box-shadow:0 18px 45px #0002}.pager{gap:16px;color:white;font-size:14px;letter-spacing:.5px}.pager span span{color:#87a0b2}.pager button{border:1px solid #374b59;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}.pager svg{width:19px}.controls,.meta{padding:16px 22px}.tabs{gap:5px}.tabs button{font-size:14px;font-weight:600;padding:8px 15px;border-radius:7px;color:#c0ced8}.tabs button[aria-pressed=true]{background:var(--mint);color:#07201b}.tabs button:hover{box-shadow:inset 0 0 0 1px var(--mint)}.links{gap:10px}.stage{overflow:auto;background:#fffafa;position:relative}.strip{position:relative;min-width:865px;isolation:isolate;background-image:linear-gradient(#dc768337 1px,transparent 1px),linear-gradient(90deg,#dc768337 1px,transparent 1px),linear-gradient(#d9778119 1px,transparent 1px),linear-gradient(90deg,#d9778119 1px,transparent 1px);background-size:1.80180cqw 1.80180cqw,1.80180cqw 1.80180cqw,.36036cqw .36036cqw,.36036cqw .36036cqw}.paper{container-type:inline-size;min-width:865px}.strip canvas{width:100%;display:block;mix-blend-mode:multiply;filter:contrast(1.95)}.strip b{position:absolute;top:6px;left:0.6%;font:bold 15px monospace;color:#17283a}.strip+.strip{border-top:1px solid #ebbcc2}.meta{font:13px monospace;color:#c2d1de}.meta span:last-child{color:#9bb1c2}.hint{font-size:14px;color:var(--dim);margin-top:15px}.hint b{color:white}.method{margin-top:76px;border-top:1px solid var(--line);padding:58px 0}.method h2,#dados h2{margin:12px 0 28px;font-size:36px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.number{border-bottom:1px solid #39505d;padding-bottom:14px}h3{margin:17px 0 8px;font-size:21px;letter-spacing:-.5px}.cols p,#dados p,details{color:var(--dim);line-height:1.65}details{border-block:1px solid var(--line);margin-top:32px;padding:16px 0}summary{cursor:pointer;color:white;font-weight:bold}ol{columns:2;padding-left:25px}li{padding:4px 8px}details a,#dados a,footer a{color:var(--mint);text-decoration:underline;text-underline-offset:4px}#dados{padding-bottom:58px;max-width:800px}#dados p+p{margin-top:16px}footer{border-top:1px solid var(--line);font-size:14px;color:var(--dim);padding:25px 0}.fullpage{display:block;width:min(100%,940px);margin:auto}.stage:has(.fullpage){max-height:75vh;background:#dfe6e9}.zoom .paper{min-width:max(1600px,155%)}.zoom .fullpage{width:2240px;max-width:none}
-@media(max-width:880px){.hero{grid-template-columns:1fr 42%;gap:8px}.hero p{font-size:16px}nav{gap:15px}.cols{gap:20px}.controls{flex-wrap:wrap}.tabs{flex-wrap:wrap}.meta{font-size:12px}.tabs button{padding:8px 10px}}
-@media(max-width:700px){header .row{height:64px}nav a:not(.box){display:none}.hero{display:block;position:relative;padding:36px 0 26px}.hero p{font-size:16px}.graph{display:block;width:100%;max-width:350px;margin:0 auto -4px}.kicker{font-size:10px}h1{font-size:clamp(41px,11.4vw,60px);margin:15px 0}.viewer{margin-top:13px;border-radius:11px}h2{font-size:21px;letter-spacing:-.6px}.pager{gap:6px;font-size:12px}.pager button{width:31px;height:31px}.pager .word{display:none}.controls,.meta{padding:10px;gap:9px}.meta{flex-wrap:wrap;font-size:11px}.tabs{gap:2px;width:100%;display:grid;grid-template-columns:1fr 1fr}.tabs button:last-child{grid-column:1/-1}.tabs button{font-size:12px;padding:7px 6px}.links{width:100%;justify-content:space-between}.tool{font-size:12px;padding:6px 10px}.cols{grid-template-columns:1fr;gap:30px}.method{margin-top:38px;padding:34px 0}.method h2,#dados h2{font-size:29px}ol{columns:1}footer .row{flex-wrap:wrap}.box{padding:7px 11px}.brand{font-size:21px}.strip b{top:5px;font-size:12px}.graph text{font-size:16px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--paper:#faf9f5;--ink:#20221f;--red:#a13427;--line:#d6d5cd;--gray:#5e6159;--mono:'Courier New',monospace;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 Arial,sans-serif;margin:auto;width:min(1130px,91%)}
+a,button{color:inherit;text-underline-offset:4px;cursor:pointer}
+a:hover,button:hover{color:var(--red)}
+button{border:0;background:none;padding:0;font:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+html[lang=en] [lang=pt],html[lang=pt] [lang=en]{display:none}
+.flex,nav,.langs,.tools,.pager,.tabs{display:flex;align-items:center;gap:22px}
+.flex{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--ink);font-size:14px}
+nav a,header a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.langs{gap:9px;font:14px var(--mono)}
+.langs a[aria-current=true]{font-weight:bold;color:var(--red);border-bottom:2px solid}
+.langs span{color:#95978d}
+.mast{display:grid;grid-template-columns:auto 1fr;gap:7%;align-items:center;padding:37px 0 42px}
+h1,h2,p{margin:0}
+h1,h2{font:normal 45px/1.05 var(--serif);letter-spacing:-.04em}
+h1{font-size:clamp(72px,8.9vw,114px);letter-spacing:-.07em;line-height:1.04;margin:0 0 12px -5px}
+h1 i{color:var(--red)}
+.mast p{max-width:510px;font-size:18px;color:#444740;line-height:1.45}
+.trace{width:100%;display:block}
+section{border-top:2px solid var(--ink);padding:22px 0 54px;scroll-margin-top:12px}
+.meta,.scale,th,figcaption,.fig,.track,footer{font:13px/1.45 var(--mono);color:var(--gray)}
+.meta,.fig{letter-spacing:.04em;text-transform:uppercase}
+.fig{color:var(--red);font-weight:bold}
+.switch{margin:22px 0 0;border-bottom:1px solid var(--ink);font-size:15px}
+.tools button{padding:9px 0;border-bottom:3px solid transparent;color:var(--gray)}
+.tools button[aria-pressed=true]{color:var(--red);border-color:var(--red);font-weight:bold}
+#csv{font:14px var(--mono);text-decoration:none}
+#csv:before{content:'↓ ';color:var(--red)}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:11px 8px;border-bottom:1px solid var(--line)}
+th{vertical-align:bottom}
+td:first-child,th:first-child{text-align:left;padding-left:0;color:var(--gray);font:14px var(--mono);width:5%}
+td:nth-child(2),th:nth-child(2){text-align:left;width:28%}
+td:nth-child(2){font-weight:600}
+td:last-child,th:last-child{padding-right:0}
+td small{font-size:12px;font-weight:400;color:var(--gray);margin-left:6px}
+td:nth-child(3){font-weight:bold;color:var(--red)}
+tbody tr:hover{background:#f0eee6}
+tfoot{color:var(--gray);background:#f1f0e9}
+tfoot td{font-size:14px}
+tfoot td:first-child{padding-left:6px}
+.scale{display:flex;justify-content:space-between}
+td.plot,th.plot{width:30%;padding:0 24px}
+th.plot{padding-bottom:10px}
+.axis{position:relative;height:46px;background:linear-gradient(to right,transparent calc(var(--base) - .5px),#94978c calc(var(--base) - .5px),#94978c calc(var(--base) + .5px),transparent calc(var(--base) + .5px))}
+.axis:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dotted #cdcac0}
+.ci,.point{position:absolute;top:50%;background:var(--red);transform:translateY(-50%);height:2px}
+.point{width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%)}
+tfoot .ci,tfoot .point{background:var(--gray)}
+#note{font:22px/1.4 var(--serif);max-width:850px;margin:20px 0 10px}
+.caption{font-size:14px;color:var(--gray);max-width:920px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:bold;font-size:15px}
+details p{margin:12px 0;max-width:820px}
+.pager{gap:16px;font:16px var(--mono)}
+.pager button{font-size:26px}
+.viewer{margin:24px 0 10px}
+.controls{font-size:14px;margin-bottom:12px;flex-wrap:wrap}
+.tabs{gap:16px;flex-wrap:wrap}
+.tabs button{padding:4px 0;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:bold}
+.stage{overflow:auto;background:#fffafa;border:1px solid #d5b7af}
+.paper{container-type:inline-size;min-width:865px}
+.strip{position:relative;isolation:isolate;background-image:linear-gradient(#dc768337 1px,transparent 1px),linear-gradient(90deg,#dc768337 1px,transparent 1px),linear-gradient(#d9778119 1px,transparent 1px),linear-gradient(90deg,#d9778119 1px,transparent 1px);background-size:1.8018cqw 1.8018cqw,1.8018cqw 1.8018cqw,.36036cqw .36036cqw,.36036cqw .36036cqw}
+.strip canvas{width:100%;display:block;mix-blend-mode:multiply;filter:contrast(1.95)}
+.strip b{position:absolute;top:6px;left:0.6%;font:bold 14px var(--mono)}
+.strip+.strip{border-top:1px solid #ebbcc2}
+.fullpage{display:block;width:min(100%,940px);margin:auto}
+.stage:has(.fullpage){max-height:75vh;background:#ecebe5}
+.zoom .paper{min-width:max(1600px,155%)}
+.zoom .fullpage{width:2240px;max-width:none}
+.hint{margin:10px 0}
+article{display:grid;grid-template-columns:1fr 2fr;gap:7%;margin:25px 0}
+article p+p{margin-top:14px}
+h3{font:26px var(--serif);margin:0}
+ol{columns:2;padding-left:24px}
+li{padding:3px}
+footer{padding:20px 0 38px;border-top:1px solid}
+@media(max-width:960px){.plot{display:none}.mast{gap:3%}.mast p{max-width:435px;font-size:16px}.tabs{gap:11px}.controls{gap:8px}}
+@media(max-width:720px){
+body{width:92%}header,nav{font-size:13px}nav,header.flex{gap:13px}header{padding:13px 0}.langs{gap:5px;font-size:12px}
+.mast{display:block;padding:26px 0}.mast p{font-size:16px}h1{font-size:clamp(55px,14vw,80px);margin-left:-2px}h2{font-size:34px}
+.trace{height:76px;margin-top:13px}
+.title{display:block}.title .meta{display:block;margin-top:8px}.meta{font-size:11px}
+.switch{margin-top:12px;font-size:14px}.tools{gap:14px}
+td,th,td:first-child,th:first-child,tfoot td{font-size:13px;padding:10px 3px}
+td small{display:block;margin-left:0;font-size:11px}
+th{white-space:normal}td:nth-child(2){white-space:normal;line-height:1.25}
+th:nth-child(2),td:nth-child(2){width:34%}
+#note{font-size:20px}.caption{font-size:13px}section{padding:18px 0 32px}
+article{display:block;margin:18px 0}h3{margin-bottom:10px}ol{columns:1}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}.tabs button:last-child{grid-column:1/-1}
+.controls .flex{width:100%}.pager{gap:7px;font-size:13px}.pager button{font-size:21px}
+footer.flex{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:480px){nav a:first-child{display:none}td,th,td:first-child,th:first-child,tfoot td{font-size:12px}.switch{font-size:13px}.tools{gap:10px}#csv{font-size:12px}.strip b{font-size:12px}}
+@media(max-width:360px){td,th,td:first-child,th:first-child,tfoot td{font-size:11px;padding-inline:1px}.pager{gap:3px}h2{font-size:29px}}
 </style>
-<header><div class="wrap row"><a class="brand" href="#"><svg viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round"><path d="M0 18H10L15 10L21 31L27 3L32 18H44"/></svg>ECGathlon</a>
-<nav><a href="#exemplos">ECGs</a><a href="#metodo">Método</a><a href="#dados">Dados</a><a class="box" href="https://github.com/fmenegui/ECGathlon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1 1.9 2.8 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.3-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.4 1.3a12 12 0 0 1 6.2 0c2.3-1.6 3.3-1.3 3.3-1.3.7 1.7.3 3 .1 3.3.8.9 1.3 2 1.3 3.3 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>GitHub</a></nav></div></header>
-<main class="wrap">
-<section class="hero"><div><div class="kicker">Benchmark multimodal</div><h1>A IA sabe ler<br><em>um ECG?</em></h1>
-<p>O ECGathlon avalia se modelos de IA conseguem medir o traçado de cada paciente, além de reconhecer o diagnóstico.</p></div>
-<svg class="graph" viewBox="0 0 536 282" role="img" aria-label="Trecho ampliado da derivação II do primeiro ECG, com destaque para o complexo QRS">
-<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#447883" fill="none" stroke-width=".7"/></pattern><radialGradient id="a"><stop stop-color="#164940" stop-opacity=".56"/><stop offset="1" stop-color="#09131c" stop-opacity="0"/></radialGradient><path id="signal" d="M0,189.2 1,188.4 2,187.9 3,187.5 4,187.0 5,186.9 6,186.7 7,186.3 8,185.9 9,185.8 10,185.6 11,185.1 12,184.6 13,184.8 14,183.4 15,181.7 16,179.6 17,175.3 18,169.1 19,167.9 20,169.1 21,169.4 22,169.8 23,170.2 24,170.7 25,171.1 26,170.6 27,168.7 28,167.4 29,166.2 30,166.1 31,166.5 32,166.5 33,166.9 34,167.2 35,166.9 36,167.2 37,167.6 38,167.6 39,167.9 40,168.3 41,168.0 42,168.1 43,169.0 44,169.7 45,170.0 46,170.5 47,170.9 48,171.3 49,171.7 50,172.4 51,173.2 52,173.6 53,174.5 54,175.1 55,175.7 56,176.5 57,176.9 58,177.8 59,178.4 60,179.0 61,179.8 62,180.2 63,181.1 64,181.7 65,182.1 66,182.6 67,183.0 68,183.4 69,183.9 70,184.1 71,184.1 72,184.1 73,184.1 74,184.2 75,183.9 76,184.4 77,186.3 78,186.0 79,185.3 80,185.3 81,185.9 82,186.9 83,188.7 84,188.8 85,188.4 86,188.5 87,188.5 88,188.5 89,188.5 90,188.5 91,188.5 92,188.5 93,188.5 94,188.5 95,188.5 96,188.5 97,188.5 98,188.1 99,187.9 100,187.9 101,187.9 102,187.9 103,187.9 104,187.9 105,187.9 106,187.9 107,187.9 108,187.9 109,187.9 110,188.1 111,187.7 112,185.8 113,183.8 114,187.8 115,190.6 116,189.4 117,189.6 118,189.6 119,189.6 120,189.7 121,189.4 122,189.6 123,192.9 124,193.2 125,191.8 126,191.0 127,190.1 128,189.3 129,188.3 130,187.7 131,187.2 132,185.8 133,184.9 134,184.1 135,182.9 136,181.7 137,180.8 138,179.8 139,179.9 140,180.4 141,180.2 142,180.2 143,180.4 144,179.6 145,177.2 146,175.1 147,174.8 148,173.0 149,172.1 150,171.7 151,170.7 152,169.8 153,169.7 154,170.0 155,169.1 156,168.1 157,169.2 158,170.1 159,171.0 160,171.9 161,172.8 162,173.6 163,174.1 164,174.5 165,174.8 166,174.9 167,175.3 168,175.3 169,175.6 170,175.9 171,176.0 172,176.4 173,176.4 174,176.8 175,176.8 176,177.3 177,179.7 178,181.6 179,183.0 180,184.0 181,184.9 182,185.8 183,186.6 184,187.6 185,188.2 186,189.8 187,192.9 188,192.6 189,192.2 190,192.4 191,192.4 192,192.4 193,192.4 194,192.4 195,192.4 196,192.4 197,192.4 198,192.4 199,192.2 200,192.8 201,193.6 202,193.4 203,193.3 204,194.2 205,194.3 206,194.2 207,195.6 208,195.6 209,196.3 210,196.6 211,196.1 212,196.2 213,196.3 214,195.9 215,195.5 216,195.6 217,195.6 218,195.2 219,195.0 220,195.2 221,195.0 222,194.6 223,194.6 224,194.7 225,194.3 226,194.0 227,194.0 228,194.0 229,193.7 230,193.3 231,193.4 232,193.4 233,193.0 234,192.9 235,192.9 236,192.9 237,192.9 238,193.3 239,193.6 240,193.2 241,192.9 242,192.9 243,192.9 244,192.6 245,192.2 246,192.4 247,192.4 248,192.6 249,194.2 250,193.8 251,191.4 252,189.6 253,184.4 254,178.9 255,173.8 256,169.5 257,164.9 258,154.8 259,141.5 260,129.5 261,119.3 262,107.7 263,94.3 264,82.0 265,69.0 266,59.4 267,56.5 268,54.0 269,60.7 270,87.8 271,124.0 272,147.2 273,159.8 274,172.3 275,180.0 276,182.9 277,186.3 278,182.8 279,177.9 280,177.4 281,177.6 282,175.3 283,178.9 284,183.6 285,184.6 286,185.2 287,189.1 288,190.9 289,192.4 290,194.9 291,197.0 292,196.8 293,196.6 294,197.4 295,198.2 296,198.4 297,198.4 298,198.4 299,198.4 300,198.4 301,198.4 302,198.4 303,198.0 304,197.7 305,198.1 306,199.4 307,200.6 308,199.8 309,199.1 310,198.8 311,198.2 312,197.3 313,196.9 314,196.4 315,196.0 316,196.6 317,198.4 318,197.3 319,195.4 320,197.1 321,199.8 322,199.5 323,199.5 324,199.5 325,199.5 326,199.5 327,199.5 328,199.5 329,199.5 330,199.5 331,199.5 332,199.5 333,199.5 334,199.2 335,198.7 336,198.3 337,197.9 338,197.4 339,196.9 340,196.8 341,196.6 342,196.2 343,196.2 344,196.3 345,196.0 346,195.6 347,195.6 348,195.6 349,195.3 350,195.1 351,195.1 352,195.1 353,195.2 354,194.6 355,193.6 356,192.7 357,191.8 358,190.9 359,189.9 360,189.4 361,188.8 362,187.9 363,187.5 364,187.1 365,186.6 366,186.2 367,185.8 368,185.4 369,184.2 370,183.1 371,182.1 372,180.8 373,179.8 374,179.3 375,177.6 376,176.3 377,176.4 378,174.2 379,173.0 380,173.4 381,172.6 382,169.8 383,170.6 384,171.3 385,171.8 386,172.8 387,173.1 388,172.0 389,169.1 390,168.3 391,168.4 392,166.5 393,167.1 394,166.1 395,165.4 396,166.1 397,165.9 398,165.9 399,165.9 400,165.9 401,165.9 402,165.9 403,165.6 404,164.5 405,164.7 406,166.4 407,167.6 408,168.5 409,169.7 410,171.0 411,172.3 412,173.1 413,172.1 414,172.9 415,174.2 416,175.1 417,176.4 418,177.3 419,178.5 420,179.7 421,180.4 422,180.8 423,181.2 424,181.8 425,181.8 426,182.2 427,183.6 428,182.3 429,181.0 430,180.9 431,181.5 432,181.9 433,181.9 434,182.2 435,182.4 436,182.4 437,183.0 438,183.6 439,183.6 440,183.8 441,184.1 442,184.1 443,185.3 444,187.3 445,188.2 446,187.9 447,187.9 448,187.9 449,187.9 450,187.9 451,187.9 452,187.9 453,187.9 454,187.9 455,187.9 456,188.1 457,187.9 458,186.9 459,188.2 460,189.2 461,188.3 462,187.9 463,187.5 464,187.1 465,186.6 466,186.2 467,186.3 468,187.1 469,188.3 470,189.8 471,190.8 472,190.1 473,189.5 474,191.0 475,191.9 476,191.0 477,190.7 478,190.3 479,189.8 480,189.5 481,188.8 482,188.5 483,190.9 484,190.8 485,189.8 486,189.4 487,188.5 488,188.1 489,187.3 490,186.6 491,186.1 492,185.2 493,184.3 494,183.4 495,182.6 496,181.7 497,180.8 498,180.2 499,180.6 500,180.9 501,180.6 502,179.7 503,178.9 504,177.2 505,176.3 506,177.2 507,177.5 508,175.4 509,173.0 510,172.9 511,172.7 512,169.8 513,170.0 514,170.8 515,171.1 516,171.6 517,172.0 518,172.4 519,172.6 520,172.7 521,173.2 522,173.6 523,174.1 524,174.6 525,174.8 526,174.9 527,175.3 528,175.7 529,176.2 530,176.5 531,177.2 532,176.9 533,173.5 534,174.3 535,176.9"/></defs>
-<ellipse cx="268" cy="149" rx="284" ry="143" fill="url(#a)"/><path fill="url(#grid)" d="M0 20H536V260H0Z"/>
-<path fill="#56e4bc" opacity=".08" d="M246 32H291V226H246Z"/><path d="M246 32V226M291 32V226" stroke="#5de4b6" stroke-dasharray="3 5" opacity=".7"/>
-<g fill="none" stroke="#56e4bc" stroke-linejoin="round"><use href="#signal" stroke-width="8" opacity=".08"/><use href="#signal" stroke-width="2.4"/><circle cx="268" cy="54" r="9" fill="#56e4bc" fill-opacity=".22"/><circle cx="268" cy="54" r="3" fill="#fff"/></g>
-<text x="268" y="22" text-anchor="middle" class="peak">QRS</text><text x="160" y="145">P</text><text x="395" y="141">T</text><text x="7" y="249">DII · ECG 01</text></svg></section>
-<section id="exemplos"><div class="row"><h2>Explore os ECGs</h2><div class="pager"><button id="prev" aria-label="ECG anterior"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span aria-live="polite"><span class="word">ECG </span><b id="num">01</b><span> / 03</span></span><button id="next" aria-label="Próximo ECG"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></div>
-<div class="viewer"><div class="row controls"><div class="tabs" role="group" aria-label="Derivações"><button>I · II · III</button><button>aVR · aVL · aVF</button><button>V1 · V2 · V3</button><button>V4 · V5 · V6</button><button>12 derivações</button></div>
-<div class="links"><button id="zoom" class="tool" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg><span>Ampliar</span></button><a download="ecg1.png" class="tool" id="save" href="ecg1.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>Baixar PNG</a></div></div>
-<div class="stage" tabindex="0" role="region" aria-label="Traçado do ECG com rolagem"></div>
-<div class="meta row"><span>25 mm/s　 10 mm/mV　 500 Hz</span><span>10 s · PTB-XL · Treino</span></div></div>
-<p class="hint" aria-live="polite"></p><noscript><a href="ecg1.png">ECG 01</a> · <a href="ecg2.png">ECG 02</a> · <a href="ecg3.png">ECG 03</a></noscript></section>
-<section id="metodo" class="method"><div class="kicker">Método</div><h2>Como avaliamos a leitura</h2>
-<div class="cols"><article><div class="number">01 / Medição</div><h3>Quanto o modelo erra?</h3><p>Comparamos frequência cardíaca, duração do QRS, intervalo QT e eixo do QRS com as referências. A métrica M₄ exige que as quatro medidas estejam dentro das tolerâncias no mesmo ECG.</p></article>
-<article><div class="number">02 / Especificidade</div><h3>De quem é a medida?</h3><p>Entre pacientes com os mesmos códigos diagnósticos, a métrica C₄ verifica se cada medida prevista está mais perto da referência do próprio paciente ou da de outro paciente.</p></article>
-<article><div class="number">03 / Controles</div><h3>O traçado faz diferença?</h3><p>Retiramos o traçado e mantemos a grade e os rótulos para testar o que o modelo acerta sem ver as ondas. Também avaliamos como a leitura muda com ruído e perda de resolução.</p></article></div>
-<details><summary>As dez provas de interpretação</summary><ol><li>Frequência e intervalos</li><li>Amplitudes das ondas</li><li>Ritmo e ectopias</li><li>Eixos elétricos</li><li>Progressão da onda R</li><li>Onda P e complexo QRS</li><li>Segmento ST e onda T</li><li>Conjunto de diagnósticos CinC 11</li><li>Infarto agudo do miocárdio</li><li>Infarto por oclusão coronariana</li></ol><p>As duas últimas provas usam um painel coronariano separado. <a href="https://github.com/fmenegui/ECGathlon/blob/main/docs/interpretation.md">Consultar regras de pontuação</a></p></details></section>
-<section id="dados"><div class="kicker">Dados</div><h2>De onde vêm os exemplos?</h2>
-<p>Os três exames pertencem ao conjunto de treino do ECGathlon, no primeiro grupo de partição do <a href="https://doi.org/10.13026/kfzx-aw45">PTB-XL v1.0.3</a> (Wagner et al., PhysioNet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). O ECGathlon converteu os sinais em páginas de 12 derivações simultâneas. A galeria recorta e realça os traçados para facilitar a visualização. O PNG preserva a página completa em escala de cinza.</p>
-<p>O site não inclui gabaritos, identificadores ou exames da reserva confirmatória. Os exemplos ilustram o protocolo de pesquisa e não servem para uso clínico.</p></section></main>
-<footer><div class="wrap row">ECGathlon · Pesquisa em IA e ECG<a href="https://github.com/fmenegui/ECGathlon/blob/main/docs/pt-BR.md">Guia do benchmark ↗</a></div></footer>
+</head>
+<body>
+<header class="flex"><nav><a href="#leaderboard"><span lang="en">Leaderboard</span><span lang="pt">Ranking</span></a><a href="#examples"><span lang="en">Examples</span><span lang="pt">Exemplos</span></a><a href="#method"><span lang="en">Methods</span><span lang="pt">Método</span></a><a href="https://github.com/fmenegui/ECGathlon">GitHub ↗︎</a></nav><div class="langs"><a href="?lang=en" lang="en-US" hreflang="en" id="en">EN</a><span>/</span><a href="?lang=pt" lang="pt-BR" hreflang="pt" id="pt">PT</a></div></header>
+<main>
+<div class="mast"><div><h1>ECG<i>athlon</i></h1>
+<p><span lang="en">How well can vision-language models measure heart rate, QRS duration, QT interval and electrical axis from a 12-lead ECG?</span><span lang="pt">Com que precisão modelos de visão e linguagem medem frequência cardíaca, duração do QRS, intervalo QT e eixo elétrico em um ECG de 12 derivações?</span></p></div>
+<svg class="trace" viewBox="0 0 536 208" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e5b5a9" stroke-width=".8"/></pattern></defs><rect width="536" height="208" fill="url(#grid)"/><path transform="translate(0 -32)" d="M0,189.2 1,188.4 2,187.9 3,187.5 4,187.0 5,186.9 6,186.7 7,186.3 8,185.9 9,185.8 10,185.6 11,185.1 12,184.6 13,184.8 14,183.4 15,181.7 16,179.6 17,175.3 18,169.1 19,167.9 20,169.1 21,169.4 22,169.8 23,170.2 24,170.7 25,171.1 26,170.6 27,168.7 28,167.4 29,166.2 30,166.1 31,166.5 32,166.5 33,166.9 34,167.2 35,166.9 36,167.2 37,167.6 38,167.6 39,167.9 40,168.3 41,168.0 42,168.1 43,169.0 44,169.7 45,170.0 46,170.5 47,170.9 48,171.3 49,171.7 50,172.4 51,173.2 52,173.6 53,174.5 54,175.1 55,175.7 56,176.5 57,176.9 58,177.8 59,178.4 60,179.0 61,179.8 62,180.2 63,181.1 64,181.7 65,182.1 66,182.6 67,183.0 68,183.4 69,183.9 70,184.1 71,184.1 72,184.1 73,184.1 74,184.2 75,183.9 76,184.4 77,186.3 78,186.0 79,185.3 80,185.3 81,185.9 82,186.9 83,188.7 84,188.8 85,188.4 86,188.5 87,188.5 88,188.5 89,188.5 90,188.5 91,188.5 92,188.5 93,188.5 94,188.5 95,188.5 96,188.5 97,188.5 98,188.1 99,187.9 100,187.9 101,187.9 102,187.9 103,187.9 104,187.9 105,187.9 106,187.9 107,187.9 108,187.9 109,187.9 110,188.1 111,187.7 112,185.8 113,183.8 114,187.8 115,190.6 116,189.4 117,189.6 118,189.6 119,189.6 120,189.7 121,189.4 122,189.6 123,192.9 124,193.2 125,191.8 126,191.0 127,190.1 128,189.3 129,188.3 130,187.7 131,187.2 132,185.8 133,184.9 134,184.1 135,182.9 136,181.7 137,180.8 138,179.8 139,179.9 140,180.4 141,180.2 142,180.2 143,180.4 144,179.6 145,177.2 146,175.1 147,174.8 148,173.0 149,172.1 150,171.7 151,170.7 152,169.8 153,169.7 154,170.0 155,169.1 156,168.1 157,169.2 158,170.1 159,171.0 160,171.9 161,172.8 162,173.6 163,174.1 164,174.5 165,174.8 166,174.9 167,175.3 168,175.3 169,175.6 170,175.9 171,176.0 172,176.4 173,176.4 174,176.8 175,176.8 176,177.3 177,179.7 178,181.6 179,183.0 180,184.0 181,184.9 182,185.8 183,186.6 184,187.6 185,188.2 186,189.8 187,192.9 188,192.6 189,192.2 190,192.4 191,192.4 192,192.4 193,192.4 194,192.4 195,192.4 196,192.4 197,192.4 198,192.4 199,192.2 200,192.8 201,193.6 202,193.4 203,193.3 204,194.2 205,194.3 206,194.2 207,195.6 208,195.6 209,196.3 210,196.6 211,196.1 212,196.2 213,196.3 214,195.9 215,195.5 216,195.6 217,195.6 218,195.2 219,195.0 220,195.2 221,195.0 222,194.6 223,194.6 224,194.7 225,194.3 226,194.0 227,194.0 228,194.0 229,193.7 230,193.3 231,193.4 232,193.4 233,193.0 234,192.9 235,192.9 236,192.9 237,192.9 238,193.3 239,193.6 240,193.2 241,192.9 242,192.9 243,192.9 244,192.6 245,192.2 246,192.4 247,192.4 248,192.6 249,194.2 250,193.8 251,191.4 252,189.6 253,184.4 254,178.9 255,173.8 256,169.5 257,164.9 258,154.8 259,141.5 260,129.5 261,119.3 262,107.7 263,94.3 264,82.0 265,69.0 266,59.4 267,56.5 268,54.0 269,60.7 270,87.8 271,124.0 272,147.2 273,159.8 274,172.3 275,180.0 276,182.9 277,186.3 278,182.8 279,177.9 280,177.4 281,177.6 282,175.3 283,178.9 284,183.6 285,184.6 286,185.2 287,189.1 288,190.9 289,192.4 290,194.9 291,197.0 292,196.8 293,196.6 294,197.4 295,198.2 296,198.4 297,198.4 298,198.4 299,198.4 300,198.4 301,198.4 302,198.4 303,198.0 304,197.7 305,198.1 306,199.4 307,200.6 308,199.8 309,199.1 310,198.8 311,198.2 312,197.3 313,196.9 314,196.4 315,196.0 316,196.6 317,198.4 318,197.3 319,195.4 320,197.1 321,199.8 322,199.5 323,199.5 324,199.5 325,199.5 326,199.5 327,199.5 328,199.5 329,199.5 330,199.5 331,199.5 332,199.5 333,199.5 334,199.2 335,198.7 336,198.3 337,197.9 338,197.4 339,196.9 340,196.8 341,196.6 342,196.2 343,196.2 344,196.3 345,196.0 346,195.6 347,195.6 348,195.6 349,195.3 350,195.1 351,195.1 352,195.1 353,195.2 354,194.6 355,193.6 356,192.7 357,191.8 358,190.9 359,189.9 360,189.4 361,188.8 362,187.9 363,187.5 364,187.1 365,186.6 366,186.2 367,185.8 368,185.4 369,184.2 370,183.1 371,182.1 372,180.8 373,179.8 374,179.3 375,177.6 376,176.3 377,176.4 378,174.2 379,173.0 380,173.4 381,172.6 382,169.8 383,170.6 384,171.3 385,171.8 386,172.8 387,173.1 388,172.0 389,169.1 390,168.3 391,168.4 392,166.5 393,167.1 394,166.1 395,165.4 396,166.1 397,165.9 398,165.9 399,165.9 400,165.9 401,165.9 402,165.9 403,165.6 404,164.5 405,164.7 406,166.4 407,167.6 408,168.5 409,169.7 410,171.0 411,172.3 412,173.1 413,172.1 414,172.9 415,174.2 416,175.1 417,176.4 418,177.3 419,178.5 420,179.7 421,180.4 422,180.8 423,181.2 424,181.8 425,181.8 426,182.2 427,183.6 428,182.3 429,181.0 430,180.9 431,181.5 432,181.9 433,181.9 434,182.2 435,182.4 436,182.4 437,183.0 438,183.6 439,183.6 440,183.8 441,184.1 442,184.1 443,185.3 444,187.3 445,188.2 446,187.9 447,187.9 448,187.9 449,187.9 450,187.9 451,187.9 452,187.9 453,187.9 454,187.9 455,187.9 456,188.1 457,187.9 458,186.9 459,188.2 460,189.2 461,188.3 462,187.9 463,187.5 464,187.1 465,186.6 466,186.2 467,186.3 468,187.1 469,188.3 470,189.8 471,190.8 472,190.1 473,189.5 474,191.0 475,191.9 476,191.0 477,190.7 478,190.3 479,189.8 480,189.5 481,188.8 482,188.5 483,190.9 484,190.8 485,189.8 486,189.4 487,188.5 488,188.1 489,187.3 490,186.6 491,186.1 492,185.2 493,184.3 494,183.4 495,182.6 496,181.7 497,180.8 498,180.2 499,180.6 500,180.9 501,180.6 502,179.7 503,178.9 504,177.2 505,176.3 506,177.2 507,177.5 508,175.4 509,173.0 510,172.9 511,172.7 512,169.8 513,170.0 514,170.8 515,171.1 516,171.6 517,172.0 518,172.4 519,172.6 520,172.7 521,173.2 522,173.6 523,174.1 524,174.6 525,174.8 526,174.9 527,175.3 528,175.7 529,176.2 530,176.5 531,177.2 532,176.9 533,173.5 534,174.3 535,176.9" stroke="#a13427" stroke-width="2.4" stroke-linejoin="round" fill="none"/><text x="9" y="21" font-family="monospace" font-size="14" fill="#a13427">II</text></svg></div>
+<section id="leaderboard">
+<div class="flex title"><h2><span lang="en">Leaderboard</span><span lang="pt">Ranking</span></h2><span class="meta">Dev100 / <span lang="en">100 ECGs · Development study</span><span lang="pt">100 ECGs · Estudo de desenvolvimento</span></span></div>
+<div class="flex switch"><div class="tools"><button id="vision"><span lang="en">Image only</span><span lang="pt">Só imagem</span></button><button id="assist"><span lang="en">Tool-assisted</span><span lang="pt">Com ferramenta</span></button></div><a id="csv" download="ECGathlon-Dev100.csv">CSV</a></div>
+<table aria-label="Dev100"><thead><tr><th>#</th><th><span lang="en">Model</span><span lang="pt">Modelo</span></th><th>C₄</th><th class="plot"><div class="scale"></div></th><th><span lang="en">95% CI</span><span lang="pt">IC 95%</span></th><th><span lang="en">All four</span><span lang="pt">4 acertos</span></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p id="note" aria-live="polite"></p>
+<p class="caption"><span lang="en">C₄ measures how often an estimate is closer to the correct patient's reference than to another patient's with the same diagnostic codes. A constant answer scores 50%. The last column counts ECGs with all four measurements within tolerance.</span><span lang="pt">O C₄ indica com que frequência a estimativa fica mais perto da referência do próprio paciente do que da de outro com os mesmos códigos diagnósticos. Uma resposta constante marca 50%. A última coluna conta ECGs com as quatro medidas dentro da tolerância.</span></p>
+<details><summary><span lang="en">Reading the table</span><span lang="pt">Como interpretar a tabela</span></summary>
+<p><span lang="en">Five models ran on the same 100 PTB-XL ECGs with Q8_0 quantization. Qwen3-VL 2B ran twice with different visual budgets. Rows are ordered by observed C₄. Ranks do not establish significant differences. Intervals show 95% confidence limits for C₄. Token counts refer to the image-only prompt.</span><span lang="pt">Cinco modelos quantizados em Q8_0 leram os mesmos 100 ECGs do PTB-XL. O Qwen3-VL 2B foi avaliado com dois limites de entrada visual. A ordem segue o C₄ observado. As posições não demonstram diferenças significativas. Os intervalos são de confiança de 95% para o C₄. A contagem de tokens se refere à entrada na leitura só com imagem.</span></p>
+<p><span lang="en">In the assisted run, models could request an enlarged lead II, measurements from an optical reader, or both. The two shaded rows are unranked controls. Each tab uses its own plot scale. The vertical line marks 50%.</span><span lang="pt">Na rodada assistida, os modelos podiam pedir a derivação II ampliada, as medidas de um leitor óptico ou ambos. As duas linhas sombreadas são controles fora da classificação. Cada aba usa sua própria escala no gráfico. A linha vertical marca 50%.</span></p>
+<p><span lang="en">ECGathlon Dev100 · 29 December 2026. Exploratory measurements only. The confirmatory study and the ten interpretation events are separate evaluations.</span><span lang="pt">ECGathlon Dev100 · 29 de dezembro de 2026. Resultados exploratórios de medição. O estudo confirmatório e as dez provas de interpretação são avaliações separadas.</span></p></details>
+</section>
+<section id="examples">
+<div class="flex"><h2><span lang="en">ECG examples</span><span lang="pt">Exemplos de ECG</span></h2><div class="pager"><button id="prev">←</button><span aria-live="polite"><b id="num">01</b> / 03</span><button id="next">→</button></div></div>
+<div class="viewer"><div class="flex controls"><div class="tabs" role="group"><button>I · II · III</button><button>aVR · aVL · aVF</button><button>V1 · V2 · V3</button><button>V4 · V5 · V6</button><button><span lang="en">All 12 leads</span><span lang="pt">12 derivações</span></button></div><div class="flex"><button id="zoom" aria-pressed="false"><span lang="en">Zoom in</span><span lang="pt">Ampliar</span></button><a id="save" download="ecg1.png" href="ecg1.png">↓ PNG</a></div></div>
+<div class="stage" tabindex="0" role="region"></div></div>
+<div class="meta">25 mm/s · 10 mm/mV · 500 Hz · 10 s</div><p class="hint" aria-live="polite"></p>
+<p class="caption"><span lang="en">Three training examples, independent of the leaderboard display. The viewer crops and enhances the traces. Download the full grayscale page for the original rendering.</span><span lang="pt">Três exemplos de treino, apresentados separadamente do ranking. O visualizador recorta e realça os traçados. Baixe a página completa em escala de cinza para ver a renderização original.</span></p>
+</section>
+<section id="method"><h2><span lang="en">Methods</span><span lang="pt">Método</span></h2>
+<article><h3><span lang="en">Scoring</span><span lang="pt">Pontuação</span></h3><div><p><span lang="en">C₄ weights heart rate, QRS duration, uncorrected QT and frontal QRS axis equally. For each field, a closer estimate earns one point. A tie or missing value earns half a point. A closer match to the other patient earns zero.</span><span lang="pt">Frequência cardíaca, duração do QRS, QT sem correção e eixo frontal do QRS têm o mesmo peso no C₄. Cada medida mais próxima da referência correta vale um ponto. Empate ou ausência vale meio ponto. Se a outra referência estiver mais perto, a medida vale zero.</span></p>
+<p><span lang="en">For a complete match (M₄), all four errors must be within 5 bpm, 16 ms, 24 ms and 15° respectively. A missing field fails this test.</span><span lang="pt">Para o acerto completo (M₄), os quatro erros devem ficar dentro de 5 bpm, 16 ms, 24 ms e 15°, respectivamente. Um campo ausente impede o acerto completo.</span></p><p><a href="https://github.com/fmenegui/ECGathlon/blob/main/docs/c4.md"><span lang="en">Measurement protocol</span><span lang="pt">Protocolo de medição</span> ↗︎</a></p></div></article>
+<article><h3><span lang="en">Interpretation</span><span lang="pt">Interpretação</span></h3><div><p><span lang="en">A separate protocol examines how noise, resolution and removal of the waveform affect interpretation. The last two events use a dedicated coronary panel.</span><span lang="pt">Um protocolo separado examina como ruído, resolução e remoção do traçado afetam a interpretação. As duas últimas provas usam um painel coronariano específico.</span></p>
+<details><summary><span lang="en">The ten events</span><span lang="pt">As dez provas</span></summary><ol><li><span lang="en">Timing and intervals</span><span lang="pt">Frequência e intervalos</span></li><li><span lang="en">Wave amplitudes</span><span lang="pt">Amplitudes das ondas</span></li><li><span lang="en">Rhythm and ectopy</span><span lang="pt">Ritmo e ectopias</span></li><li><span lang="en">Electrical axes</span><span lang="pt">Eixos elétricos</span></li><li><span lang="en">R-wave progression</span><span lang="pt">Progressão da onda R</span></li><li><span lang="en">P wave and QRS complex</span><span lang="pt">Onda P e complexo QRS</span></li><li><span lang="en">ST segment and T wave</span><span lang="pt">Segmento ST e onda T</span></li><li><span lang="en">CinC 11 diagnoses</span><span lang="pt">Conjunto de diagnósticos CinC 11</span></li><li><span lang="en">Myocardial infarction</span><span lang="pt">Infarto agudo do miocárdio</span></li><li><span lang="en">Occlusion myocardial infarction</span><span lang="pt">Infarto por oclusão coronariana</span></li></ol><a href="https://github.com/fmenegui/ECGathlon/blob/main/docs/interpretation.md"><span lang="en">Interpretation protocol</span><span lang="pt">Protocolo de interpretação</span> ↗︎</a></details></div></article>
+<article><h3><span lang="en">Data</span><span lang="pt">Dados</span></h3><div><span lang="en">The examples are rendered from training fold 1 of</span><span lang="pt">Os exemplos foram renderizados a partir da primeira partição de treino do</span> <a href="https://doi.org/10.13026/kfzx-aw45">PTB-XL v1.0.3</a> (Wagner et al., PhysioNet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). <span lang="en">No confirmatory ECGs or answer keys are included.</span><span lang="pt">O site não contém ECGs da reserva confirmatória nem gabaritos.</span></div></article>
+</section></main>
+<footer class="flex"><span>ECGathlon / <span lang="en">Research use only</span><span lang="pt">Uso exclusivo em pesquisa</span></span><a href="https://github.com/fmenegui/ECGathlon"><span lang="en">Source code</span><span lang="pt">Código-fonte</span> ↗︎</a></footer>
 <script>
-const $=s=>document.querySelector(s),stage=$('.stage'),tabs=[...document.querySelectorAll('.tabs button')],names='I II III aVR aVL aVF V1 V2 V3 V4 V5 V6'.split(' ')
+const pt=new URLSearchParams(location.search).get('lang')==='pt'
+const tr=(en,br)=>pt?br:en
+document.documentElement.lang=tr('en','pt')
+document.title=tr('ECGathlon | ECG reading leaderboard','ECGathlon | Ranking de leitura de ECG')
+document.getElementById(document.documentElement.lang).setAttribute('aria-current','true')
+const $=s=>document.querySelector(s)
+for(const a of document.querySelectorAll('.langs a'))a.onclick=e=>{
+ e.preventDefault()
+ const u=new URL(location.href)
+ u.searchParams.set('lang',a.id)
+ if(assisted)u.searchParams.set('track','tools')
+ else u.searchParams.delete('track')
+ location.href=u
+}
+// Each row contains the model, input tokens, image-only and assisted results.
+// Values are C4, lower and upper confidence limits, and complete matches.
+const rows=[
+ ['Ministral 3B',10184,[50.3,48.9,51.6,0],[69.5,66.7,72.3,11]],
+ ['Qwen2.5-VL 3B',9439,[50.2,49.8,50.9,0],[83.7,81.5,85.8,79]],
+ ['Qwen3-VL 2B',7288,[49.9,49.6,50.2,0],[83.8,81.6,86,80]],
+ ['Qwen3-VL 2B',1136,[48.3,46.5,50.1,0],[83.8,81.6,86,80]],
+ ['SmolVLM 500M',956,[49.8,49.2,50,0],[50,50,50,0]],
+ ['SmolVLM 256M',956,[49.5,48.4,50.6,0],[61.6,58.8,64.3,2]]
+]
+const controls=[['Optical reader',[83.8,81.6,86,80]],['Training median',[50,50,50,6]]]
+const csv=['track,reader,image_only_prompt_tokens,c4_pct,ci95_low_pct,ci95_high_pct,m4_count,n']
+for(const [name,t,d,a] of rows)csv.push(['image_only',name,t,...d,100],['assisted',name,t,...a,100])
+for(const [name,d] of controls)csv.push(['control',name,'',...d,100])
+$('#csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv.join('\r\n'))
+let assisted=false
+const fmt=n=>n.toFixed(1).replace('.',tr('.',','))
+function board(tools){
+ assisted=tools
+ $('#vision').setAttribute('aria-pressed',!tools)
+ $('#assist').setAttribute('aria-pressed',tools)
+ const k=tools?3:2
+ const sorted=rows.slice().sort((a,b)=>b[k][0]-a[k][0])
+ const pct=x=>(x-45)/(tools?45:10)*100+'%'
+ $('table').style.setProperty('--base',pct(50))
+ $('.scale').innerHTML=(tools?[45,60,75,90]:[45,50,55]).map(x=>'<span>'+x+'%</span>').join('')
+ function line(rank,name,[score,l,h,m],plot=true){
+ const chart=plot?'<div class="axis"><span class="ci" style="left:'+pct(l)+';width:'+pct(45+h-l)+'"></span><span class="point" style="left:'+pct(score)+'"></span></div>':'→ '+tr('off scale','fora da escala')
+ return '<tr><td>'+rank+'</td><td>'+name+'</td><td>'+fmt(score)+'%</td><td class="plot">'+chart+'</td><td>'+fmt(l)+'–'+fmt(h)+'</td><td>'+m+'/100</td></tr>'
+ }
+ $('tbody').innerHTML=sorted.map(r=>line(1+sorted.findIndex(a=>a[k][0]===r[k][0]),r[0]+(r[0]==='Qwen3-VL 2B'?'<small>'+r[1].toLocaleString(pt?'pt-BR':'en-US')+' tokens</small>':''),r[k])).join('')
+ $('tfoot').innerHTML=line('·',tr('Optical reader','Leitor óptico'),controls[0][1],tools)+line('·',tr('Training median','Mediana do treino'),controls[1][1])
+ $('#note').textContent=tools?tr('Both Qwen3-VL settings reproduced the optical reader’s output on every ECG. Neither improved on its 80 complete matches.','Nas duas configurações, o Qwen3-VL reproduziu a saída do leitor óptico em todos os ECGs. Ambas mantiveram os 80 acertos completos do leitor.'):tr('All six confidence intervals include 50%. Across 600 image-only readings, no model got all four measurements right on the same ECG.','Os seis intervalos de confiança incluem 50%. Em 600 leituras só com imagem, nenhum modelo acertou as quatro medidas no mesmo ECG.')
+}
+$('#vision').onclick=()=>board(false)
+$('#assist').onclick=()=>board(true)
+board(new URLSearchParams(location.search).get('track')==='tools')
+for(const [sel,en,br] of [['#prev','Previous ECG','ECG anterior'],['#next','Next ECG','Próximo ECG'],['.tabs','Lead groups','Grupos de derivações'],['.stage','ECG tracing','Traçado do ECG']])$(sel).setAttribute('aria-label',tr(en,br))
+const stage=$('.stage'),tabs=[...document.querySelectorAll('.tabs button')],names='I II III aVR aVL aVF V1 V2 V3 V4 V5 V6'.split(' ')
 let n=1,group=0,seq=0
 function show(){
  const id=++seq,img=new Image()
@@ -47,8 +202,8 @@ function show(){
  tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===group))
  $('#save').download='ecg'+n+'.png'
  $('#save').href=$('#save').download
- $('.hint').textContent=(group===0?['Observe o espaçamento entre os picos na derivação II. Compare com o próximo ECG.','Veja como o formato do traçado muda perto de 4 segundos na derivação II.','Compare a largura dos complexos na derivação II no início e no meio do registro.'][n-1]:group===4?'A página completa mostra as 12 derivações em duas colunas.':'Compare o mesmo instante nas três derivações simultâneas.')+' Use Ampliar para ver os detalhes.'
- img.alt='ECG 0'+n+' completo em 12 derivações'
+ $('.hint').textContent=group===0?[tr('Compare the spacing of the peaks in lead II with the next ECG.','Compare o espaçamento dos picos em DII com o próximo ECG.'),tr('Look at how the waveform changes near four seconds in lead II.','Observe a mudança no traçado perto de quatro segundos em DII.'),tr('Compare the widths of the complexes at the start and middle of lead II.','Compare a largura dos complexos no início e no meio de DII.')][n-1]:group===4?tr('The two columns show the same ten seconds.','As duas colunas mostram os mesmos dez segundos.'):tr('Compare the three leads at the same point in time.','Compare o mesmo instante nas três derivações.')
+ img.alt='ECG 0'+n+tr(' in 12 leads',' completo em 12 derivações')
  img.onload=()=>{
  if(seq!==id)return
  stage.scrollTo(0,0)
@@ -59,19 +214,21 @@ function show(){
  const strip=document.createElement('div'),c=document.createElement('canvas'),label=document.createElement('b')
  strip.className='strip';label.textContent=names[i]
  c.width=1110;c.height=group<2?(n===3?200:116):256
- c.setAttribute('role','img');c.setAttribute('aria-label','ECG 0'+n+', derivação '+names[i]+', dez segundos')
+ c.setAttribute('role','img');c.setAttribute('aria-label','ECG 0'+n+tr(', lead ',', derivação ')+names[i]+tr(', ten seconds',', dez segundos'))
  const ctx=c.getContext('2d')
  ctx.drawImage(img,1120*Math.floor(i/6)+32,312+528*(i%6)-c.height/2,1070,c.height,40,0,1070,c.height)
  strip.append(c,label);paper.append(strip)
  }
  stage.replaceChildren(paper)
  }
- img.onerror=()=>{if(id===seq)stage.textContent='Imagem indisponível. Recarregue a página.'}
+ img.onerror=()=>{if(id===seq)stage.textContent=tr('Image unavailable. Reload the page.','Imagem indisponível. Recarregue a página.')}
  img.src=$('#save').href
 }
 tabs.forEach((t,i)=>t.onclick=()=>{group=i;show()})
 $('#next').onclick=()=>{n=n%3+1;show()}
 $('#prev').onclick=()=>{n=(n+1)%3+1;show()}
-$('#zoom').onclick=()=>{const on=stage.classList.toggle('zoom');$('#zoom').setAttribute('aria-pressed',on);$('#zoom span').textContent=on?'Reduzir':'Ampliar'}
+$('#zoom').onclick=()=>{const on=stage.classList.toggle('zoom');$('#zoom').setAttribute('aria-pressed',on);$('#zoom').textContent=on?tr('Zoom out','Reduzir'):tr('Zoom in','Ampliar')}
 show()
-</script></html>
+
+</script>
+</body></html>
