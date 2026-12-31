@@ -14,7 +14,7 @@ def recover(page, edge):
     return readout(restored, "ECG")
 
 
-def check():
+def check(reader=recover):
     edges = (512, 1024, 2048, 0)
     records = {k: [] for k in edges}
     for rate in (60, 75, 90, 105):
@@ -30,7 +30,7 @@ def check():
                 y[0] += dose * window
                 page = make(y, "B")
                 for edge in edges:
-                    z = recover(page, edge)
+                    z = reader(page, edge)
                     responses[edge].append(float(z[0, mask].mean()))
                     if dose == 0:
                         ref = x[:, ::5]

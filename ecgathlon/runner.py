@@ -28,6 +28,16 @@ def plugin(path, name):
     return fn
 
 
+def image_tokens(usage):
+    """Only accept explicit telemetry. Prompt totals include text and framing."""
+    usage = usage or {}
+    for details in (usage.get("prompt_tokens_details"), usage.get("input_tokens_details"), usage):
+        value = details.get("image_tokens") if isinstance(details, dict) else None
+        if type(value) is int and value >= 0:
+            return value
+    return None
+
+
 def http_reader(endpoint, model, protocol_type):
     """OpenAI-compatible vision interface. Loopback only by design. No paid service or proxies."""
     target = urlparse(endpoint)
@@ -268,6 +278,7 @@ def run(
             **evaluate(raw, q, finish),
             raw=raw,
             usage=usage,
+            image_tokens=image_tokens(usage),
             finish=finish,
             seconds=round(time.monotonic() - t, 5),
             sha256=digest(q.png),
