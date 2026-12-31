@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import __version__, protocol
+from . import __version__, protocol, strict
 from .datasets import canonical, digest
 from .placar import accept
 from .protocolo import VIEWS, lines, write
@@ -169,6 +169,10 @@ def run(
     if predict and (adapter or revision == "unspecified"):
         raise ValueError("For Python callbacks set revision and omit adapter")
     using_http = not adapter and predict is None
+    guarded = data.form == "named-v2"
+    if guarded and (not using_http or mode not in ("llama.cpp", "chat")
+                    or not revision.strip() or revision == "unspecified"):
+        raise ValueError("named-v2 requires HTTP, a mode and an explicit model revision")
     fn = (
         http_reader(endpoint, model, mode)
         if using_http
@@ -180,7 +184,7 @@ def run(
         dataset=data.fingerprint,
         split=data.split,
         sdk=__version__,
-        protocol="1.1",
+        protocol="named-v2" if guarded else "1.1",
         form=data.form,
         model=model,
         revision=revision,
@@ -198,6 +202,7 @@ def run(
                     "paper",
                     "protocol",
                     "named",
+                    *(["strict"] if guarded else []),
                     "derived",
                     "protocolo",
                     "runner",
@@ -226,6 +231,15 @@ def run(
     def compact(r):
         return {k: r[k] for k in ["id", "vista", "resposta"]}
 
+    def evaluate(raw, req, finish):
+        if not guarded:
+            return dict(resposta=normalized(raw, req.task, req.sex, data.protocol))
+        status, prediction = strict.inspect(raw, req.task, req.sex, finish)
+        return dict(resposta=prediction, status=status, task=req.task,
+                    uniform_amplitudes=strict.uniform_amplitudes(prediction),
+                    grammar_sha256=digest(req.grammar.encode()) if mode == "llama.cpp" else None,
+                    max_tokens=req.max_tokens)
+
     pred = [compact(r) for r in prior]
     done = validate(data, pred, True)
     cases = {r["id"]: r for r in data.items}
@@ -234,7 +248,8 @@ def run(
         if (
             r["sha256"] != digest(req.png)
             or r["prompt"] != digest(req.prompt.encode())
-            or normalized(r["raw"], req.task, req.sex, data.protocol) != r["resposta"]
+            or any(k not in r or r[k] != value for k, value in
+                   evaluate(r["raw"], req, r.get("finish")).items())
         ):
             raise ValueError("Cached prediction, image or parser mismatch")
     jobs = [(r, v) for v in VIEWS for r in data.items if (r["id"], v) not in done]
@@ -248,7 +263,7 @@ def run(
         return dict(
             id=a["id"],
             vista=v,
-            resposta=normalized(raw, q.task, q.sex, data.protocol),
+            **evaluate(raw, q, finish),
             raw=raw,
             usage=usage,
             finish=finish,
@@ -263,6 +278,8 @@ def run(
             for future in as_completed(futures):
                 z = future.result()
                 f.write(json.dumps(z, ensure_ascii=False, allow_nan=False) + "\n")
+                if guarded:
+                    prior.append(z)
                 pred.append(compact(z))
                 if len(pred) % 50 == 0:
                     print(len(pred), "/", len(data.items) * 4, flush=True)
@@ -271,6 +288,19 @@ def run(
                 future.cancel()
             raise
     validate(data, pred)
+    if guarded:
+        report = strict.audit(prior)
+        report["by_task"] = {
+            task: strict.audit([r for r in prior if r["task"] == task])
+            for task in sorted({r["task"] for r in prior})
+        }
+        report["passed"] = report["passed"] and all(
+            part["passed"] for part in report["by_task"].values()
+        )
+        write(out / "format_audit.json", report)
+        if not report["passed"]:
+            raise ValueError("Output contract failed. See format_audit.json and raw.jsonl. "
+                             "No automatic retry or official export.")
     pred.sort(key=lambda q: (q["id"], q["vista"]))
     lines(out / "predictions.jsonl", pred)
     print(

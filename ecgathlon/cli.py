@@ -43,7 +43,7 @@ def main(argv=None):
         p = commands.add_parser(name, help=help_)
         if name == "schema":
             p.add_argument(
-                "--form", choices=["positional", "named"], default="positional"
+                "--form", choices=["positional", "named", "named-v2"], default="positional"
             )
         if name == "compare":
             p.add_argument("first", type=Path, help="Candidate predictions.jsonl")
@@ -86,7 +86,7 @@ def main(argv=None):
             )
             p.add_argument(
                 "--form",
-                choices=["positional", "named", "both"],
+                choices=["positional", "named", "named-v2", "both"],
                 default="positional",
                 help="Keep separate runs for each output format",
             )
@@ -126,9 +126,9 @@ def main(argv=None):
         report(args.readers, args.out)
         return
     if name == "schema":
-        from . import named, protocol
+        from . import named, protocol, strict
 
-        spec = named if args.form == "named" else protocol
+        spec = {"positional": protocol, "named": named, "named-v2": strict}[args.form]
         print(
             json.dumps(
                 dict(
@@ -140,6 +140,7 @@ def main(argv=None):
                     coronary=COR,
                     units="bpm, ms, degrees, mV. Compact amplitude values are in 0.01 mV.",
                     form=args.form,
+                    max_tokens=strict.LIMITS if spec is strict else {"COR": 24, "ECG": 650},
                     structured_prompt=spec.PROMPT,
                     coronary_prompt=spec.CARD,
                     structured_grammar=spec.grammar(False),

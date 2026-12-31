@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import named, protocol
+from . import named, protocol, strict
 from .paper import degrade, encode, make, resize, seedof
 from .protocolo import VIEWS, lines, rows, write
 from .synthetic import smoke
@@ -80,10 +80,10 @@ class Request:
 
 class Dataset:
     def __init__(self, location="smoke", form="positional"):
-        if form not in ("positional", "named"):
+        if form not in ("positional", "named", "named-v2"):
             raise ValueError("Unknown form")
         self.form = form
-        self.protocol = protocol if form == "positional" else named
+        self.protocol = {"positional": protocol, "named": named, "named-v2": strict}[form]
         self.location = str(location)
         self.root = smoke() if str(location) == "smoke" else Path(location).resolve()
         self.organizer = (self.root / "dados/novo/itens.jsonl").is_file()
@@ -203,6 +203,9 @@ class Dataset:
         prompt = (
             self.protocol.CARD if cor else self.protocol.PROMPT
         ) + f"\nAge {a['age']} years, sex {a['sex']}."
+        if self.protocol is strict:
+            prompt = (f"Age {a['age']} years, recorded sex {a['sex']}.\n"
+                      + (strict.CARD if cor else strict.PROMPT))
         return Request(
             pixels,
             a["age"],
@@ -210,7 +213,7 @@ class Dataset:
             a["task"],
             prompt,
             self.protocol.grammar(cor),
-            24 if cor else 650,
+            strict.LIMITS[a["task"]] if self.protocol is strict else (24 if cor else 650),
         )
 
     def export(self, out):
