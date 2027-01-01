@@ -24,7 +24,7 @@ def recover(sheet):
     return np.stack(out)
 
 
-def measure(x, *, wide=False):
+def measure(x, *, wide=False, short=False):
     """Estimativa por energia do QRS e batimento mediano multiderivação, a 500 Hz."""
     out = np.full(4, np.nan)
     if x is None:
@@ -34,6 +34,13 @@ def measure(x, *, wide=False):
     peaks, _ = find_peaks(
         energy, prominence=0.15 * np.quantile(energy, 0.985), distance=130
     )
+    if short:
+        # Only QRS and axis. Avoid inventing beats, rate or QT from a short crop.
+        beats = [x[:, p-100:p+100] for p in peaks if 100 <= p <= x.shape[1]-100]
+        if not beats:
+            return out
+        beat = gaussian_filter1d(np.median(beats, axis=0), 2, axis=1)
+        return _boundaries(beat, out, True, None)
     if len(peaks) < 3:
         return out
     cycle = float(np.median(np.diff(peaks)))
@@ -42,6 +49,10 @@ def measure(x, *, wide=False):
     if len(t) < 2:
         return out
     beat = gaussian_filter1d(np.median(t, axis=0), 2, axis=1)
+    return _boundaries(beat, out, wide, cycle)
+
+
+def _boundaries(beat, out, wide, cycle):
     grad = gaussian_filter1d(np.linalg.norm(np.gradient(beat, axis=1), axis=0), 2)
     noise = grad[22:36] if wide else grad[40:60]
     h = max(0.085 * grad[75:125].max(), 2 * np.median(noise))
@@ -64,6 +75,8 @@ def measure(x, *, wide=False):
     area = v[:, onset : end + 1].sum(1)
     if np.hypot(area[0], area[5]) > 1e-6:
         out[3] = np.degrees(np.arctan2(2 * area[5] / np.sqrt(3), area[0]))
+    if cycle is None:
+        return out
     # QT aproximado por tangente na descida da norma multiderivação
     mag = gaussian_filter1d(np.linalg.norm(v, axis=0), 5)
     left = max(160, end + 30)
