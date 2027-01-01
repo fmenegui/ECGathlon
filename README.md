@@ -10,6 +10,16 @@
 
 ECGathlon evaluates how models read 12-lead ECG images. The ten events cover timing, voltage, rhythm, electrical axis, R-wave progression, P and QRS morphology, ST and T waves, diagnostic codes, myocardial infarction and coronary occlusion.
 
+## Vision tracks (development)
+
+| Track | Allowed resources | CLI |
+| --- | --- | --- |
+| Vision Only | ECG image | `--track direct` |
+| Vision + Calculator | ECG image and scalar math | `--track calculator` |
+| Vision + Coding | ECG image, Python, NumPy, SciPy and OpenCV | `--track coding` |
+
+[Track rules and adapter interface](docs/vision-tracks.md). These are three ways to take the same ten events. Historical optical assistance is separate.
+
 ## Which results should I use?
 
 | Question | Evaluation | How to read it |

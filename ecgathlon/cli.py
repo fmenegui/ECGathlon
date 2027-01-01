@@ -81,8 +81,9 @@ def main(argv=None):
             )
             p.add_argument(
                 "--track",
-                choices=["direct", "tools", "supervised", "control"],
+                choices=["direct", "calculator", "coding", "tools", "supervised", "control"],
                 default="direct",
+                help="Vision Only (direct), Vision + Calculator or Vision + Coding. Other labels are legacy or controls.",
             )
             p.add_argument(
                 "--form",
@@ -196,6 +197,8 @@ def run_suite(args):
     from .paired import compare
     from .reports import page
 
+    if args.track in ("calculator", "coding") and not args.adapter:
+        raise ValueError("Tool tracks require a trusted --adapter")
     forms = ["positional", "named"] if args.form == "both" else [args.form]
     results = {}
     predictions = {}
