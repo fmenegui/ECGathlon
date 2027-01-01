@@ -28,9 +28,19 @@ BLOCKED = {
     "runs",
     "signals",
     "weights",
+    "secrets",
+    "credentials",
+    "reserve",
+    "reserva",
+    "references",
+    "raw",
+    "venv",
+    "build",
+    "dist",
+    "__pycache__",
 }
 SUSPICIOUS = re.compile(
-    r"(?i)(?:[a-f0-9]{64}|[A-Za-z0-9+/]{160}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_|sk-proj-)[\w-]{15,}|/(?:mnt/data|workspace/scratch)/)"
+    r"(?i)(?:[a-f0-9]{64}|[A-Za-z0-9+/]{160}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-proj-)[\w-]{15,}|hf_[A-Za-z0-9]{20,}|/(?:mnt/data|workspace/scratch)/)"
 )
 
 
@@ -40,15 +50,20 @@ def git(*args):
 
 def main():
     problems = []
-    paths = git("ls-files", "--stage", "-z").decode().rstrip("\0").split("\0")
+    paths = git("ls-files", "--stage", "-z").decode().split("\0")[:-1]
+    if not paths:
+        sys.exit("No staged source tree found.")
     for entry in paths:
         attrs, filename = entry.split("\t", 1)
         mode, oid, stage = attrs.split()
+        parts = filename.casefold().split("/")
         if (
             mode != "100644"
             or stage != "0"
             or not ALLOWED.fullmatch(filename)
-            or BLOCKED.intersection(filename.split("/"))
+            or BLOCKED.intersection(parts)
+            or any(part.startswith(".") for part in parts[1:])
+            or parts[-1] in {"credentials.py", "secrets.py", "keys.py", "tokens.py"}
         ):
             problems.append(filename)
             continue

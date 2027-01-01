@@ -5,6 +5,9 @@
 !/README.md
 !/CONTRIBUTING.md
 !/pyproject.toml
+!/requirements-study.txt
+!/CITATION.cff
+!/.github/workflows/ci.yml
 !/docs/**/*.md
 !/ecgathlon/**/*.py
 !/tests/**/*.py
@@ -39,7 +42,13 @@ outputs/
 results/
 artifacts/
 scratch/
-
-!/requirements-study.txt
-!/CITATION.cff
-!/.github/workflows/ci.yml
+secrets/
+credentials/
+reserve/
+reserva/
+references/
+raw/
+credentials.py
+keys.py
+secrets.py
+tokens.py

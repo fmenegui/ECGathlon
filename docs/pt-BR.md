@@ -1,13 +1,16 @@
 # ECGathlon em português
 
-## Para avaliar uma nova LLM
+[Ranking das dez provas](https://fmenegui.com/ECGathlon/?lang=pt#leaderboard) · [Exemplos interativos](https://fmenegui.com/ECGathlon/?lang=pt#examples) · [Documentação](README.md)
 
-Comece pelo [procedimento de avaliação](study.md). Instale o ambiente de pesquisa com Python 3.12 e `python -m pip install -r requirements-study.txt ".[research]"`. Rode os testes sintéticos com `python -m unittest discover -s tests`. O comando `ecgathlon-study template` mostra os campos de configuração. A rotina `build` gera as imagens com novos identificadores. A etapa `freeze` registra os arquivos e as regras. A etapa `run` usa apenas visão direta. O organizador executa `score` após receber a confirmação dos arquivos. O modo `--dry` em `freeze` simula abstenções e dispensa um servidor.
+O ECGathlon avalia a leitura de ECGs de 12 derivações por modelos de IA. Escolha o protocolo conforme a pergunta.
 
-Este protocolo avalia concordância com medidas de referência. Para as dez provas, siga o protocolo de interpretação. Não some métricas de painéis diferentes. Consulte o [mapa de relato em saúde](health.md) e o [guia de governança, leitores independentes e teste externo](governance.md). Registre as decisões e o conhecimento prévio antes da coleta. Guarde mapas, gabaritos, imagens e respostas em ambiente restrito.
+| Estudo | O que mede | Guia |
+| --- | --- | --- |
+| Interpretação 1.1 | Dez provas em 537 ECGs. Cada prova vale 10% da nota geral. | [Provas e pontuação](interpretation.md) |
+| Dev100 | Concordância por paciente e acerto conjunto de quatro medidas em 100 ECGs. | [Medição](c4.md) |
+| Predição | Tarefas adicionais com critérios de inclusão próprios. | [Extensões](extensions.md) |
 
-
-A pergunta central é se o modelo mede o traçado que recebeu. Se dois exames têm os mesmos códigos diagnósticos, ele consegue distinguir qual conjunto de medidas pertence a cada pessoa?
+Interpretação 1.1 e Dev100 são estudos exploratórios com 49 exames em comum. Não combine as notas. O [registro confirmatório](https://github.com/fmenegui/ECGathlon/blob/registry/ecg-sap-v2-20261231/ECG_SAP_v2.sha256) publica apenas os hashes do plano, da lista de pares e dos prompts.
 
 ## Primeira execução
 
@@ -45,3 +48,7 @@ Um leitor que se abstém sempre faz 0,50 em C₄ e zero em C₄ operacional. Ace
 5. Trate o Dev100 como desenvolvimento. Para uma conclusão confirmatória, defina e preserve uma coorte independente.
 
 A demonstração local dispensa chaves de API, contas de nuvem e GPU. Os arquivos necessários para reconstruir os painéis originais permanecem com o organizador.
+
+## Avaliar um modelo novo
+
+Para as dez provas, use o [piloto de campos nomeados](named-v2.md). Para medir a concordância por paciente, consulte o [procedimento controlado](study.md). A simulação com `--dry` dispensa o servidor. Verifique as [recomendações de relato em saúde](health.md) e as [regras de governança](governance.md) antes de interpretar os resultados.
