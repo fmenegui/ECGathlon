@@ -1,5 +1,7 @@
 # ECGathlon
 
+**Experimental branch.** [Paired Skill 2.0 draft and synthetic tests](docs/skill-v2.md). The proposed score can exceed the oracle. This branch does not rank models.
+
 [![Synthetic verification](https://github.com/fmenegui/ECGathlon/actions/workflows/ci.yml/badge.svg)](https://github.com/fmenegui/ECGathlon/actions/workflows/ci.yml)
 
 [Ten-event leaderboard](https://fmenegui.com/ECGathlon/#leaderboard) · [ECG examples](https://fmenegui.com/ECGathlon/#examples) · [Documentation](docs/README.md) · [Português](docs/pt-BR.md)
