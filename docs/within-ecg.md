@@ -13,7 +13,7 @@ Keep all identifiers outside Git. A custodian may run separate.exposure_counts o
 Use within.stimuli on a 12 by 5,000 mV strip at 500 Hz. Randomize presentation of the four images with fresh opaque aliases, no intervention text, no paired context, identical metadata and independent calls. Render with a fixed canvas and timing density. Preserve original source signals. These are artificial interventions, not physiological ground truth.
 
 - Axis. Project the six limb leads into a common frontal plane by least squares. Rotate by minus and plus 30 degrees. Reconstruct all six from the same basis. Chest leads stay unchanged. The target is a circular change of plus 60 degrees.
-- QRS. Detect common beat centers from multilead band energy. The time map keeps each center fixed and displaces the two flanks in opposite directions between 32 and 60 ms from each center. Interpolate back to the identity at 120 ms. Apply the same map to all leads. The two variants move each flank by 8 ms inward or outward. The nominal duration contrast is 32 ms. It is a displacement of fiducials, not an annotation of every QRS. Adjacent waves and QT can change. Check off-target changes independently. An invalid generation needs logging and must not silently shrink the denominator.
+- QRS. Detect common beat centers from multilead band energy. The development stimuli use adaptive_warp. For each beat, smooth the multilead gradient magnitude and group active samples within 120 ms of the center (8% of the central maximum, gaps up to 24 ms). Estimate the left and right extent of the nearest group independently. The full displacement region begins at up to 32 ms and ends at the larger of 60 ms and the corresponding extent plus 12 ms, capped to leave at least 24 ms for tapering. Return to identity within 50 ms of that shoulder, before the adjacent midpoint or 170 ms from the center. Both arms use the same original landmarks. The original fixed map remains available as warp. Apply the same map to all leads. The two variants move each flank by 8 ms inward or outward. The nominal duration contrast is 32 ms. It is a displacement of fiducials, not an annotation of every QRS. Adjacent waves and QT can change. Check off-target changes independently. An invalid generation needs logging and must not silently shrink the denominator.
 - The paired endpoint is true only when both changes have the correct sign and are within half of their target in the same person. Identical memorized responses fail. Artifact recognition, learned transforms and memorization combined with visual cues remain possible. Temporal scaling is a separate required endpoint. Retain the unchanged-ink ruler arm alongside the constant-density analysis.
 
 ## Inference
@@ -27,3 +27,15 @@ For an auxiliary patient sample, decide requires one observation per person for 
 ## Synthetic verification
 
 Run python -m unittest discover -s tests -p test_within.py and then the full suite. No data are distributed with these utilities. Changing an endpoint, sampling rule or threshold requires a fresh evaluation.
+
+
+## Window sensitivity
+
+The optical reader defaults to the historical search interval of -70 to +108 ms
+relative to the beat center. The optional wide=True diagnostic uses -120 to
++120 ms and an earlier noise window. Both changes can affect boundary estimates.
+Use python -m examples.verify_tool_controls for a crossed synthetic check.
+Compare both warps under the same reader. Verify displacement separately with
+known landmarks. The synthetic grid varies rate and width together across 32
+fixtures. It does not establish valid QRS labels in bundle branch block.
+Keep the eligibility protocol open pending independent validation.

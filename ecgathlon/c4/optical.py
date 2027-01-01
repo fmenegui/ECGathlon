@@ -24,7 +24,7 @@ def recover(sheet):
     return np.stack(out)
 
 
-def measure(x):
+def measure(x, *, wide=False):
     """Estimativa por energia do QRS e batimento mediano multiderivação, a 500 Hz."""
     out = np.full(4, np.nan)
     if x is None:
@@ -43,8 +43,10 @@ def measure(x):
         return out
     beat = gaussian_filter1d(np.median(t, axis=0), 2, axis=1)
     grad = gaussian_filter1d(np.linalg.norm(np.gradient(beat, axis=1), axis=0), 2)
-    h = max(0.085 * grad[75:125].max(), 2 * np.median(grad[40:60]))
-    active = np.flatnonzero(grad[65:155] > h) + 65
+    noise = grad[22:36] if wide else grad[40:60]
+    h = max(0.085 * grad[75:125].max(), 2 * np.median(noise))
+    lo, hi = (40, 161) if wide else (65, 155)
+    active = np.flatnonzero(grad[lo:hi] > h) + lo
     if len(active) < 3:
         return out
     # Região de atividade dominante do QRS, com lacunas de até 24 ms

@@ -43,8 +43,8 @@ def reader(track, step, *, budget, sandbox=None):
                     result = sandbox(request.png, payload)
                 else:
                     return {}
-            except (TypeError, ValueError, ArithmeticError, TimeoutError):
-                result = "Tool error"
+            except (TypeError, ValueError, ArithmeticError, TimeoutError) as exc:
+                result = "Tool error: " + str(exc)[:280]
             history.append((action, payload, result))
         return {}
 

@@ -77,3 +77,7 @@ print('ok')
                 self.assertEqual(len(pred), 16)
                 self.assertEqual(json.loads((out/"run.json").read_text())["track"], name)
                 score(data, pred, out, bootstrap=0)
+
+    def test_error_message(self):
+        with self.assertRaisesRegex(ValueError, "Line 1: ZeroDivisionError"):
+            sandbox(page(60), "print(1/0)")

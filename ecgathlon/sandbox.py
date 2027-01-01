@@ -4,6 +4,7 @@ import ctypes as ct
 import errno
 import os
 import platform
+import re
 import subprocess
 import sys
 import sysconfig
@@ -100,6 +101,13 @@ def sandbox(png, source):
         if result.returncode and error.startswith((b"bwrap:", b"prlimit:")):
             raise RuntimeError("Sandbox setup failed")
         if result.returncode or os.fstat(out.fileno()).st_size >= 16384 or len(error) >= 16384:
-            raise ValueError("Program failed or exceeded a limit")
+            # Return only a bounded diagnostic, never the whole stderr stream.
+            lines = error.decode("utf-8", "replace").splitlines()
+            diagnostic = lines[-1] if lines else ""
+            if not re.match(r"^[A-Za-z.]+(?:Error|Exception):", diagnostic):
+                diagnostic = "Program failed or exceeded a resource limit"
+            where = re.findall(r'File "/input/program.py", line ([0-9]+)', str(error))
+            prefix = "Line " + where[-1] + ": " if where else ""
+            raise ValueError(prefix + "".join(c for c in diagnostic if c.isprintable())[:240])
         out.seek(0)
         return out.read(16384).decode("utf-8").strip()

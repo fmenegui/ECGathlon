@@ -52,7 +52,7 @@ predict = reader("coding", step, budget=4, sandbox=sandbox)
 
 Each program starts fresh. Read the image with
 `cv2.imread("/input/ecg.png")` and print a short UTF-8 answer. No files carry
-over between calls. Code failures consume a call and return a generic error.
+over between calls. Code failures consume a call and return a bounded diagnostic.
 Missing isolation prerequisites must stop the worker. Never fall back to
 running generated code on the host.
 
@@ -109,3 +109,46 @@ synthetic items across four views per track through the ten-event scorer.
 These integration fixtures deliberately abstain to check failure accounting.
 They do not estimate diagnostic accuracy. The default portable suite skips
 the Linux integration profile unless explicitly enabled.
+
+
+## Experimental paired tool controls
+
+[experiment](../ecgathlon/tool_controls.py) is a development ablation within
+the existing tracks. Calculator remains available. Use a single ordered list
+of four-panel inputs with one page per person. Verify identity and patient
+uniqueness upstream. The adapter must use fresh contexts and record the actual
+tokens, truncations and failures privately. Four conditions share the page.
+
+1. Direct uses one answer call.
+2. Neutral uses an independent visual review followed by an answer call.
+3. Real gives a fresh answer call the four numeric outputs of generated code.
+4. Swapped uses the same program on a different page from a seeded cyclic
+   permutation, leaving the final model's original image unchanged.
+
+Keep code and repair history out of the last two answer prompts. Use exactly
+the same prompt apart from the structured numeric result. Donor pairing is
+randomized, without age or sex matching. It tests sensitivity to substituted
+results. A patient-specific program may fail to transfer or hard-code outputs.
+Neutral controls an extra review, without matching the full generation cost.
+
+The generator receives panels, past code and bounded failure diagnostics, and
+a requested allowance of 4096 new tokens per attempt. The model adapter must
+enforce this budget and leave context for images and repair feedback. Allow
+four attempts on the original and no repair on the donor. Print exactly one
+JSON object with finite positive hr_bpm, qrs_ms, qt_ms and signed axis_deg in
+[-180,180]. No credit for empty output or an invalid object. This prospective
+rule is stricter than returning any number. Do not retrospectively rank runs
+without tool output. Label Coding unevaluable below 80% complete original
+outputs and the contrast unevaluable below 80% complete pairs. Report both
+rates and all failures. These are engineering gates, not statistical tests.
+
+Use paired per-exam real minus swapped scores. Show the all-case contrast with
+missing answers scored as failures and a separate common-success contrast.
+Report differential execution failure to avoid attributing it to model use.
+Do not claim tool benefit from score changes after an empty tool response.
+
+For organizer-only verification, run python -m examples.verify_tool_controls
+with the rendered Dev100 data directory as argument. It verifies the first
+twenty sets of four PNG hashes, checks reconstructed pixels inside the worker
+and compares optical outputs to a trusted local run. Never pass the reference
+implementation to a model. No private data or predictions are included here.

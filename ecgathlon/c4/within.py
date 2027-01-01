@@ -63,13 +63,50 @@ def warp(signal, centers, delta_ms, half_ms=32., support_ms=120.):
     return np.stack([np.interp(source, grid, row) for row in x])
 
 
+def adaptive_warp(signal, centers, delta_ms):
+    """Displace each flank separately using the original beat's gradient envelope."""
+    x = _strip(signal)
+    peaks = np.asarray(centers, float)
+    if (peaks.ndim != 1 or len(peaks) < 3 or not np.isfinite(peaks).all()
+            or not np.isfinite(delta_ms) or abs(delta_ms) > 24
+            or np.any(np.diff(peaks) < 130) or peaks[0] < 0 or peaks[-1] >= x.shape[1]):
+        raise ValueError("Invalid centers or dose")
+    grad = gaussian_filter1d(np.linalg.norm(np.gradient(
+        gaussian_filter1d(x, 2, axis=1), axis=1), axis=0), 2)
+    grid = np.arange(x.shape[1], dtype=float)
+    source = grid.copy()
+    shift = delta_ms / 4
+    for i, peak in enumerate(peaks):
+        # Samples at 500 Hz. Each arm is confined to half the adjacent RR.
+        left = min(85., (peak - peaks[i-1])/2) if i else 85.
+        right = min(85., (peaks[i+1] - peak)/2) if i+1 < len(peaks) else 85.
+        center = abs(grid-peak) <= 20
+        active = np.flatnonzero((abs(grid-peak) <= 60) & (grad > .08*grad[center].max()))
+        if not len(active):
+            raise ValueError("No activity near anchor")
+        group = min(np.split(active, np.flatnonzero(np.diff(active) > 12)+1),
+                    key=lambda part: min(abs(part-peak)))
+        for sign, extent, room in [(-1, peak-group[0], left), (1, group[-1]-peak, right)]:
+            shoulder = min(room-12., max(30., extent+6.))
+            outer = min(room, shoulder+25.)
+            inner = min(16., shoulder/2)
+            dist = sign*(grid-peak)
+            mask = (dist > 0) & (dist < outer)
+            source[mask] = peak + sign*np.interp(
+                dist[mask], [0, inner+shift, shoulder+shift, outer],
+                [0, inner, shoulder, outer])
+    if np.any(np.diff(source) <= 0):
+        raise ValueError("Non-monotone warp")
+    return np.stack([np.interp(source, grid, row) for row in x])
+
+
 def stimuli(signal, angle=30., shift=16.):
     if angle <= 0 or shift <= 0:
         raise ValueError("Expected positive doses")
     peaks = anchors(signal)
     return dict(axis_minus=rotate(signal, -angle), axis_plus=rotate(signal, angle),
-                qrs_minus=warp(signal, peaks, -shift),
-                qrs_plus=warp(signal, peaks, shift))
+                qrs_minus=adaptive_warp(signal, peaks, -shift),
+                qrs_plus=adaptive_warp(signal, peaks, shift))
 
 
 def responses(pred, *, angle=30., shift=16.):
